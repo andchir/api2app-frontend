@@ -66,6 +66,7 @@ const COPY_FILES = [
     'services/data.service.abstract.ts', // + transforms
     'apps/app-shared/app-shared.component.ts',   // + transforms
     'apps/app-shared/app-shared.component.html', // + transforms
+    'apps/app-shared/app-price.service.ts',
 ];
 
 // Files inside synced directories that are never removed (--clean)

@@ -34,6 +34,7 @@ import { WebsocketService } from '../../services/websocket.service';
 import { AppBlockElementComponent } from '../components/app-block-element/app-block-element.component';
 import { MapFieldsByBlock } from '../models/element-options';
 import { pauseActiveAudioPlayer } from '../components/elements/audio-player/active-audio-player';
+import { AppPriceService } from './app-price.service';
 
 const APP_NAME = environment.appName;
 declare const vkBridge: any;
@@ -41,7 +42,7 @@ declare const vkBridge: any;
 @Component({
     selector: 'app-item-shared',
     templateUrl: './app-shared.component.html',
-    providers: [VkBridgeService],
+    providers: [VkBridgeService, AppPriceService],
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: false
 })
@@ -96,6 +97,7 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
     } = {input: {}, output: {}, buttons: {}};
 
     data: ApplicationItem = ApplicationService.getDefault();
+    readonly pricePerUse$ = this.appPriceService.pricePerUse$;
     tabIndex: number = 0;
     destroyed$: Subject<void> = new Subject();
     private wsAppSubmitSubscription?: Subscription;
@@ -117,8 +119,13 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
         protected apiService: ApiService,
         protected modalService: ModalService,
         protected vkBridgeService: VkBridgeService,
-        protected websocketService: WebsocketService
+        protected websocketService: WebsocketService,
+        protected appPriceService: AppPriceService
     ) {}
+
+    get pricePerUse(): number {
+        return this.appPriceService.pricePerUse;
+    }
 
     get appEditUrl(): string {
         const baseUrl = `${window.location.protocol}//${window.location.host}`;
@@ -181,6 +188,7 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
             .subscribe({
                 next: (res) => {
                     this.data = res;
+                    this.appPriceService.setBasePrice(this.data.pricePerUse);
                     this.data.blocks.forEach((block, blockIndex) => {
                         if (typeof block.options.showLoading === 'undefined') {
                             block.options.showLoading = true;
@@ -284,8 +292,14 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
         // API auto start
         if (!this.data.maintenance) {
             Promise.all(promises).then(() => {
+                this.getApiList('input').then((items) => {
+                    this.apiItems['input'] = items;
+                    this.updatePricePerUse();
+                    this.cdr.markForCheck();
+                });
                 this.getApiList('output').then((items) => {
                     this.apiItems['output'] = items;
+                    this.updatePricePerUse();
                     Object.keys(this.appElements.output).forEach((uuid) => {
                         const currentElement = this.appElements.output[uuid].length > 0
                             ? this.appElements.output[uuid][0]
@@ -957,6 +971,14 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
         // }, 500);
     }
 
+    protected updatePricePerUse(): void {
+        this.appPriceService.update(
+            this.data,
+            [...this.apiItems.input, ...this.apiItems.output],
+            this.getAllElements()
+        );
+    }
+
     getAllElements(): AppBlockElement[] {
         if (!this.data?.blocks) {
             return [];
@@ -1269,6 +1291,7 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
         if (clearStored) {
             ApplicationService.localStoreValueClear(this.data.uuid, element);
         }
+        this.updatePricePerUse();
     }
 
     prepareApiItem(inputApiItem: ApiItem, actionType: 'input'|'output' = 'input', currentElements: AppBlockElement[], blockIndex: number = -1): ApiItem {
@@ -1639,6 +1662,7 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
             }
             this.elementHiddenStateUpdate(element);
         });
+        this.updatePricePerUse();
 
         if (this.isVkApp && data?.result_data?.vk_file_to_save) {
             this.vkSaveFile(data.result_data.vk_file_to_save, elements);
@@ -2077,6 +2101,7 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
 
     onElementValueChanged(element: AppBlockElement, isAutoStart = false, updateUserBalanceAfterResponse: boolean = false,
                           source: 'loadValueInto'|'valueFrom'|'afterRequest'|'browserQueryString'|'default' = 'default'): void {
+        this.updatePricePerUse();
         if (!this.previewMode
             || this.data.maintenance
             // || (!element.value && !['input-switch', 'input-select'].includes(element.type))
