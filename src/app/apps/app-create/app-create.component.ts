@@ -29,6 +29,7 @@ import { AuthService } from '../../services/auth.service';
 import { WebsocketService } from '../../services/websocket.service';
 import { EditAppAiComponent } from './edit-app-ai/edit-app-ai.component';
 import { ApplicationItem } from '../models/application-item.interface';
+import { AppPriceService } from '../app-shared/app-price.service';
 
 const APP_NAME = environment.appName;
 
@@ -36,7 +37,7 @@ const APP_NAME = environment.appName;
     selector: 'app-application-create',
     templateUrl: './app-create.component.html',
     styleUrls: ['./app-create.component.css'],
-    providers: [VkBridgeService],
+    providers: [VkBridgeService, AppPriceService],
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: false
 })
@@ -116,10 +117,11 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
         vkBridgeService: VkBridgeService,
         authService: AuthService,
         websocketService: WebsocketService,
+        appPriceService: AppPriceService,
         private dragulaService: DragulaService
     ) {
         super(cdr, titleService, sanitizer, route, router, tokenStorageService, dataService, apiService,
-            modalService, routerEventsService, vkBridgeService, authService, websocketService);
+            modalService, routerEventsService, vkBridgeService, authService, websocketService, appPriceService);
         dragulaService.createGroup('BLOCK_ELEMENTS', {
             removeOnSpill: false,
             moves: (el, container, handle) => {

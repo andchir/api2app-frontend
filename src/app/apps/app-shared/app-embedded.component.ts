@@ -22,6 +22,7 @@ import { ApplicationSharedComponent } from './app-shared.component';
 import { VkBridgeService } from '../../services/vk-bridge.service';
 import { AuthService } from '../../services/auth.service';
 import { WebsocketService } from '../../services/websocket.service';
+import { AppPriceService } from './app-price.service';
 
 import { environment } from '../../../environments/environment';
 const APP_NAME = environment.appName;
@@ -30,7 +31,7 @@ declare const vkBridge: any;
 @Component({
     selector: 'app-item-embedded',
     templateUrl: './app-shared.component.html',
-    providers: [VkBridgeService],
+    providers: [VkBridgeService, AppPriceService],
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: false
 })
@@ -50,10 +51,11 @@ export class ApplicationEmbeddedComponent extends ApplicationSharedComponent imp
         routerEventsService: RouterEventsService,
         vkBridgeService: VkBridgeService,
         authService: AuthService,
-        websocketService: WebsocketService
+        websocketService: WebsocketService,
+        appPriceService: AppPriceService
     ) {
         super(cdr, titleService, sanitizer, route, router, tokenStorageService, dataService, apiService, modalService,
-            routerEventsService, vkBridgeService, authService, websocketService);
+            routerEventsService, vkBridgeService, authService, websocketService, appPriceService);
     }
 
     override getData(): void {
@@ -64,6 +66,7 @@ export class ApplicationEmbeddedComponent extends ApplicationSharedComponent imp
             .subscribe({
                 next: (res) => {
                     this.data = res;
+                    this.appPriceService.setBasePrice(this.data.pricePerUse);
                     this.titleService.setTitle(`${this.data.name} - ${APP_NAME}`);
                     this.loading = false;
                     if (this.data.maintenance) {
