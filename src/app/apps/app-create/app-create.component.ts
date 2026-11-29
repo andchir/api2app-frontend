@@ -232,6 +232,7 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
             .subscribe({
                 next: (res) => {
                     this.data = res;
+                    this.appPriceService.setBasePrice(this.data.pricePerUse);
                     this.loading = false;
                     this.data.blocks.forEach((block, blockIndex) => {
                         if (typeof block.tabIndex === 'undefined') {

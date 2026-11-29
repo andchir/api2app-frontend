@@ -26,6 +26,7 @@ import { InputDateElementComponent } from './apps/components/elements/input-date
 import { RatingElementComponent } from './apps/components/elements/rating-element/rating-element.component';
 import { InputSliderElementComponent } from './apps/components/elements/input-slider-element/input-slider-element.component';
 import { InputTagsElementComponent } from './apps/components/elements/input-tags-element/input-tags-element.component';
+import { ButtonElementComponent } from './apps/components/elements/button-element/button-element.component';
 import { ApplicationService } from './services/application.service';
 import { ApiService } from './services/api.service';
 import { ModalService } from './services/modal.service';
@@ -63,7 +64,8 @@ import { SharedModule } from './shared.module';
         InputDateElementComponent,
         RatingElementComponent,
         InputSliderElementComponent,
-        InputTagsElementComponent
+        InputTagsElementComponent,
+        ButtonElementComponent
     ],
     providers: [
         ApplicationService,

@@ -36,6 +36,7 @@ import { InputDateElementComponent } from './components/elements/input-date-elem
 import { RatingElementComponent } from './components/elements/rating-element/rating-element.component';
 import { InputSliderElementComponent } from './components/elements/input-slider-element/input-slider-element.component';
 import { InputTagsElementComponent } from './components/elements/input-tags-element/input-tags-element.component';
+import { ButtonElementComponent } from './components/elements/button-element/button-element.component';
 
 @NgModule({
     declarations: [
@@ -71,6 +72,7 @@ import { InputTagsElementComponent } from './components/elements/input-tags-elem
         RatingElementComponent,
         InputSliderElementComponent,
         InputTagsElementComponent,
+        ButtonElementComponent,
         NgxTippyModule
     ],
     exports: [
