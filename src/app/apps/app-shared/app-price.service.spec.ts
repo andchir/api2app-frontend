@@ -42,6 +42,14 @@ describe('AppPriceService', () => {
         expect(service.pricePerUse).toBe(20);
     });
 
+    it('rounds the calculated price up to a whole number', () => {
+        mainApi.pricePerUseParams = [{name: 'quality', value: 'high', multiplier: 1.01}];
+
+        service.update(application, [mainApi], elements);
+
+        expect(service.pricePerUse).toBe(11);
+    });
+
     it('keeps the base price when the parameter value does not match', () => {
         elements[0].value = 'normal';
 

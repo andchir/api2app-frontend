@@ -350,7 +350,8 @@
                     [min]="options?.min"
                     [max]="options?.max"
                     [step]="options?.step"
-                    [(ngModel)]="options.value"></app-input-slider-element>
+                    [(ngModel)]="options.value"
+                    (ngModelChange)="onFieldValueChanged()"></app-input-slider-element>
             </div>
         </div>
         <ng-container *ngTemplateOutlet="templateButtonOptions"></ng-container>

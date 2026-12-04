@@ -56,6 +56,6 @@ export class AppPriceService {
 
     private normalizePrice(price: number): number {
         const numericPrice = Number(price);
-        return Number.isFinite(numericPrice) ? Number(numericPrice.toFixed(12)) : 0;
+        return Number.isFinite(numericPrice) ? Math.ceil(numericPrice) : 0;
     }
 }
