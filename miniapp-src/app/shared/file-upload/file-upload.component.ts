@@ -41,7 +41,6 @@ export class FileUploadComponent implements ControlValueAccessor {
             this.imageBlobsUrls = [];
             this.clearFileInput();
         }
-        this.onChange(this._value);
     }
 
     onFileChange(event: Event): void {
@@ -50,7 +49,7 @@ export class FileUploadComponent implements ControlValueAccessor {
         }
         const inputEl = event.target as HTMLInputElement;
         this.files = Array.from(inputEl.files);
-        this.writeValue(this.files);
+        this.updateValue(this.files);
     }
 
     dropHandler(event: DragEvent): void {
@@ -64,7 +63,7 @@ export class FileUploadComponent implements ControlValueAccessor {
         if (!this.multiple) {
             this.files.splice(1, this.files.length);
         }
-        this.writeValue(this.files);
+        this.updateValue(this.files);
     }
 
     dragOverHandler(event: DragEvent): void {
@@ -128,7 +127,7 @@ export class FileUploadComponent implements ControlValueAccessor {
         if (this.files.length === 0) {
             this.clearFileInput();
         }
-        this.writeValue(this.files);
+        this.updateValue(this.files);
     }
 
     clearFileInput(): void {
@@ -161,6 +160,11 @@ export class FileUploadComponent implements ControlValueAccessor {
                 this.imageBlobsUrls[index] = this.createImageUrl(file);
             });
         }
+    }
+
+    private updateValue(value: File[]): void {
+        this.writeValue(value);
+        this.onChange(this.value);
     }
 
     createImageUrl(file: File, imageEl?: HTMLImageElement): string {

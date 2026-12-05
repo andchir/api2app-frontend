@@ -2101,6 +2101,7 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
 
     onElementValueChanged(element: AppBlockElement, isAutoStart = false, updateUserBalanceAfterResponse: boolean = false,
                           source: 'loadValueInto'|'valueFrom'|'afterRequest'|'browserQueryString'|'default' = 'default'): void {
+        // console.log('onElementValueChanged', element, 'isAutoStart:', isAutoStart, 'source:', source);
         this.updatePricePerUse();
         if (!this.previewMode
             || this.data.maintenance
