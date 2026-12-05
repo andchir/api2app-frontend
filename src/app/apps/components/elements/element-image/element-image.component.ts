@@ -60,7 +60,7 @@ export class ElementImageComponent implements OnInit, ControlValueAccessor, OnCh
     @Input() valueFieldName: string;
     @Input() cropperMaintainAspectRatio: boolean = false;
     @Input() cropperAspectRatio: number = 4 / 3;
-    @Output() valueChange: EventEmitter<string> = new EventEmitter<string>();
+    @Output() valueChange: EventEmitter<SafeUrl | File | string> = new EventEmitter<SafeUrl | File | string>();
 
     isVkApp: boolean = false;
     isCropped: boolean = false;
@@ -93,6 +93,7 @@ export class ElementImageComponent implements OnInit, ControlValueAccessor, OnCh
     private _cropperAspectRatioString: string = '';
     private _value: SafeUrl | File | string = '';
     private _mediaOriginalUrl: string = '';
+    private skipInitialCrop = true;
 
     get cropperAspectRatioString(): string {
         return this._cropperAspectRatioString;
@@ -100,7 +101,11 @@ export class ElementImageComponent implements OnInit, ControlValueAccessor, OnCh
 
     @Input()
     set mediaOriginalUrl(val: string | File) {
-        this._mediaOriginalUrl = this.createStringValue(val);
+        const mediaOriginalUrl = this.createStringValue(val);
+        if (mediaOriginalUrl !== this._mediaOriginalUrl) {
+            this.skipInitialCrop = true;
+        }
+        this._mediaOriginalUrl = mediaOriginalUrl;
         this.cdr.detectChanges();
     };
 
@@ -134,7 +139,6 @@ export class ElementImageComponent implements OnInit, ControlValueAccessor, OnCh
             this.mediaOriginalUrl = newUrl;
         }
         this._value = val instanceof File ? val : newUrl;
-        this.onChange(this._value);
         this.cdr.detectChanges();
     }
 
@@ -208,6 +212,11 @@ export class ElementImageComponent implements OnInit, ControlValueAccessor, OnCh
     ngOnChanges(changes: SimpleChanges): void {
         if (this.editorMode) {
             return;
+        }
+        const mediaOriginalUrlChange = changes['mediaOriginalUrl'];
+        if (mediaOriginalUrlChange && !mediaOriginalUrlChange.firstChange
+            && mediaOriginalUrlChange.previousValue !== mediaOriginalUrlChange.currentValue) {
+            this.valueChange.emit(this.mediaOriginalUrl);
         }
         if (changes['imageUrl'] && this.useCropper) {
             this.loading = true;
@@ -391,10 +400,14 @@ export class ElementImageComponent implements OnInit, ControlValueAccessor, OnCh
         this.imageOutputWidth = event.width;
         this.imageOutputHeight = event.height;
         this.isCropped = this.imageWidth !== this.imageOutputWidth || this.imageHeight !== this.imageOutputHeight;
+        if (this.skipInitialCrop) {
+            this.skipInitialCrop = false;
+            return;
+        }
         if (event.blob) {
-            this.writeValue(new File([event.blob], 'image.png', {type: event.blob.type}));
+            this.updateValue(new File([event.blob], 'image.png', {type: event.blob.type}), true);
         } else if (event.objectUrl) {
-            this.writeValue(event.objectUrl);
+            this.updateValue(event.objectUrl, true);
         }
     }
 
@@ -420,14 +433,29 @@ export class ElementImageComponent implements OnInit, ControlValueAccessor, OnCh
     }
 
     writeValue(value: SafeUrl | File | string): void {
+        this.updateValue(value);
+    }
+
+    private updateValue(value: SafeUrl | File | string, emitChange = false): void {
         if (typeof value === 'string' && value.indexOf('blob:') === 0) {
             this.createFile(value)
                 .then((file) => {
                     this.value = file ? file as File : '';
+                    if (emitChange) {
+                        this.emitValueChange();
+                    }
                 });
             return;
         }
         this.value = value || '';
+        if (emitChange) {
+            this.emitValueChange();
+        }
+    }
+
+    private emitValueChange(): void {
+        this.onChange(this.value);
+        this.valueChange.emit(this.value);
     }
 
     registerOnChange(fn: (_: any) => void) {

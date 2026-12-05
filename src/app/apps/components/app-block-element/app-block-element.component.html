@@ -474,7 +474,7 @@
                     [cropperAspectRatioString]="options?.cropperAspectRatioString"
                     [useLink]="options?.useLink"
                     [(ngModel)]="options.valueOutput"
-                    (ngModelChange)="onFieldValueChanged()"></app-image-elem>
+                    (valueChange)="onFieldValueChanged()"></app-image-elem>
             </ng-template>
         </div>
         <ng-container *ngTemplateOutlet="templateButtonOptions"></ng-container>

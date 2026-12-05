@@ -269,6 +269,7 @@ export class AppBlockElementComponent implements OnInit, OnChanges {
                 (audio as HTMLAudioElement).pause();
             });
         }
+        // console.log('onFieldValueChanged', this.options);
         this.elementValueChange.emit(this.options);
     }
 
