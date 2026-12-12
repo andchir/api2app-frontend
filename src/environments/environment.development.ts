@@ -4,8 +4,8 @@ export const environment = {
     appLogoUrl: 'assets/img/api2app-logo-light.svg',
     appLogoUrlDark: 'assets/img/api2app-logo-dark.svg',
     languages: ['en', 'ru', 'fr', 'de', 'es'],
-    // apiUrl: 'http://localhost:8000/',
-    apiUrl: 'https://api2app.org/',
+    apiUrl: 'http://localhost:8000/',
+    // apiUrl: 'https://api2app.org/',
     robokassaUrl: 'https://partner.robokassa.ru/'
 };
 
