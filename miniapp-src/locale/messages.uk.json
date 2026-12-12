@@ -1,6 +1,8 @@
 {
     "locale": "uk",
     "translations": {
+        "VibeDownloadEmpty": "Спочатку згенеруйте застосунок за допомогою ШІ-асистента.",
+        "ApplicationDownloadError": "Не вдалося завантажити застосунок.",
         "VibeIframeHeight": "Висота попереднього перегляду (пікс.)",
         "VibeIframeHeightRange": "200–2400 пікс.",
         "VibeIframeHeightError": "Укажіть цілу висоту попереднього перегляду від 200 до 2400 пікселів.",

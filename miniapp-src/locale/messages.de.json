@@ -1,6 +1,8 @@
 {
     "locale": "de",
     "translations": {
+        "VibeDownloadEmpty": "Erstelle die Anwendung mit dem KI-Assistenten, bevor du ihre Dateien herunterlädst.",
+        "ApplicationDownloadError": "Die Anwendung konnte nicht heruntergeladen werden.",
         "VibeIframeHeight": "Vorschauhöhe (px)",
         "VibeIframeHeightRange": "200–2400 px",
         "VibeIframeHeightError": "Gib für die Vorschauhöhe eine ganze Zahl zwischen 200 und 2400 ein.",

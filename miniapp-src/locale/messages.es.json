@@ -1,6 +1,8 @@
 {
     "locale": "es",
     "translations": {
+        "VibeDownloadEmpty": "Genera la aplicación con el asistente de IA antes de descargar sus archivos.",
+        "ApplicationDownloadError": "No se pudo descargar la aplicación.",
         "VibeIframeHeight": "Altura de la vista previa (px)",
         "VibeIframeHeightRange": "200–2400 px",
         "VibeIframeHeightError": "Introduce un número entero entre 200 y 2400 para la altura de la vista previa.",

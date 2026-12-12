@@ -62,6 +62,8 @@ export class ApplicationsListPersonalComponent extends ListAbstractComponent<App
     }
 
     downloadItem(item: ApplicationItem): void {
+        this.message = '';
+        this.messageType = 'error';
         this.loading = true;
         this.dataService.downloadItem(item.uuid)
             .pipe(takeUntil(this.destroyed$))
@@ -70,9 +72,11 @@ export class ApplicationsListPersonalComponent extends ListAbstractComponent<App
                     this.loading = false;
                     void ApplicationService.downloadFile(archive, `${item.uuid}.zip`);
                 },
-                error: (err) => {
-                    // console.log(err);
+                error: () => {
                     this.loading = false;
+                    this.message = item.appType === 'vibe_coding' && !item.vibeRevision
+                        ? $localize`:@@VibeDownloadEmpty:Generate the application with the AI assistant before downloading its files.`
+                        : $localize`:@@ApplicationDownloadError:Could not download the application.`;
                 }
             });
     }

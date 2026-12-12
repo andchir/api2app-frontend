@@ -1,6 +1,8 @@
 {
     "locale": "ru",
     "translations": {
+        "VibeDownloadEmpty": "Сначала сгенерируйте приложение с помощью ИИ-ассистента.",
+        "ApplicationDownloadError": "Не удалось скачать приложение.",
         "VibeIframeHeight": "Высота предпросмотра (пикс.)",
         "VibeIframeHeightRange": "200–2400 пикс.",
         "VibeIframeHeightError": "Укажите целую высоту предпросмотра от 200 до 2400 пикселей.",
