@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { BASE_URL } from '../../environments/environment';
 import { environment } from '../../environments/environment';
 
-import {catchError, defer, Observable} from 'rxjs';
+import { catchError, defer, Observable } from 'rxjs';
 import moment from 'moment';
 
 import {
@@ -26,6 +26,7 @@ declare const vkBridge: any;
 
 export interface VibeApiOptions {
     body?: Record<string, unknown> | unknown[] | string;
+    bodyRawFlatten?: Record<string, unknown>;
     queryParams?: Record<string, unknown>;
     files?: Record<string, File | File[]>;
 }
@@ -72,7 +73,10 @@ export class ApplicationService extends DataService<ApplicationItem> {
     callVibeApi(itemId: number, uuid: string, options: VibeApiOptions,
                 session: {sessionId?: string; dateSessionId?: string; vkLaunchParams?: string}): Observable<HttpResponse<Blob>> {
         return defer(() => {
-            const payload = {body: options.body, queryParams: options.queryParams, ...session};
+            const body = options.bodyRawFlatten !== undefined
+                ? {bodyRawFlatten: options.bodyRawFlatten}
+                : {body: options.body};
+            const payload = {...body, queryParams: options.queryParams, ...session};
             const files = new FormData();
             let hasFiles = false;
             for (const [name, value] of Object.entries(options.files ?? {})) {
