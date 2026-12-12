@@ -34,7 +34,7 @@
                 </div>
                 <div class="p-4 md:p-5">
 
-                    <div class="mb-4" *ngIf="!vibeAppId">
+                    <div class="mb-4">
                         <ng-select class="ng-select-custom"
                                    [items]="items$ | async"
                                    [clearable]="true"
@@ -89,7 +89,7 @@
                         <i class="bi bi-info-circle mr-1"></i>
                         <span i18n="@@EditAppAiPromptHint">Select the APIs you want to use in the application. Enter a general description of the application and click "Apply".</span>
                     </div>
-                    <p class="text-sm text-slate-600" *ngIf="vibeAppId" i18n="@@VibePromptHint">Describe what to build or change. The preview updates when the assistant finishes.</p>
+                    <p class="text-sm text-slate-600" *ngIf="vibeAppId" i18n="@@VibeApiPromptHint">Select any APIs the application should use and describe what to build or change. Visitors can call only published APIs.</p>
 
                     <div class="pt-3" *ngIf="errorMessage">
                         <div class="flex items-center p-4 text-sm text-red-800 border border-red-300 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400 dark:border-red-800" role="alert">

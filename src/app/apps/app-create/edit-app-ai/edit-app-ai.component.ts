@@ -64,8 +64,8 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
+        this.loadItems();
         if (!this.vibeAppId) {
-            this.loadItems();
             this.loadApiItemsDetails()
                 .then((items) => {
                     this.loadingMain = false;
@@ -134,7 +134,7 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
     }
 
     onApiSelected(): void {
-        if (!this.selectedUuid) {
+        if (!this.selectedUuid || this.selectedApiList.some(item => item.uuid === this.selectedUuid)) {
             this.cdr.detectChanges();
             return;
         }
@@ -172,9 +172,10 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
         this.workingStateVisible = true;
         this.cdr.detectChanges();
 
+        const apiUuidList = this.selectedApiList.map(item => item.uuid);
         const request$: Observable<{result: string} | {vibeRevision: string}> = this.vibeAppId
-            ? this.applicationService.editVibeApp(this.vibeAppId, this.prompt.trim())
-            : this.dataService.editByAi(this.prompt, this.appData, this.selectedApiList.map(item => item.uuid));
+            ? this.applicationService.editVibeApp(this.vibeAppId, this.prompt.trim(), apiUuidList)
+            : this.dataService.editByAi(this.prompt, this.appData, apiUuidList);
         request$
             .pipe(takeUntil(this.destroyed$))
             .subscribe({

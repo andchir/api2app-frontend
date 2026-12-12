@@ -52,6 +52,7 @@ export class AuthInterceptor implements HttpInterceptor {
             .pipe(catchError(error => {
                 if (error instanceof HttpErrorResponse
                     && [401, 403].includes(error.status)
+                    && error.headers.get('X-Api2app-Api-Response') !== '1'
                     && !urlsWhitelist.includes(authReq.url)
                     && backendRequest) {
                         return this.handle401Error(authReq, next);
@@ -94,7 +95,8 @@ export class AuthInterceptor implements HttpInterceptor {
                 catchError((err) => {
                     this.isRefreshing = false;
 
-                    if (publicRequestUrls.includes(request.url)) {
+                    if (publicRequestUrls.includes(request.url)
+                        || /\/applications\/\d+\/(vibe_preview|vibe_api\/[\da-f-]{36})$/i.test(request.url)) {
                         return next.handle(this.removeTokenHeader(request));
                     } else {
                         this.tokenStorageService.signOut();

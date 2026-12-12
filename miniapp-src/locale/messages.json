@@ -13,7 +13,7 @@
         "NoCodeAppDescription": "Assemble an interface from visual blocks and connect your APIs.",
         "VibeAppType": "AI Programmer (Vibe Coding)",
         "VibeAppDescription": "Describe your idea and refine the application with the AI assistant.",
-        "VibePromptHint": "Describe what to build or change. The preview updates when the assistant finishes.",
+        "VibeApiPromptHint": "Select any APIs the application should use and describe what to build or change. Visitors can call only published APIs.",
         "VibeLoadingPreview": "Loading preview…",
         "VibeEmptyPreview": "Ask the AI assistant to build your application.",
         "VibePreviewError": "Could not load the application.",

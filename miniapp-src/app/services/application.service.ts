@@ -1,11 +1,11 @@
 import { Location } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable, LOCALE_ID } from '@angular/core';
 import { Router } from '@angular/router';
 import { BASE_URL } from '../../environments/environment';
 import { environment } from '../../environments/environment';
 
-import {catchError, Observable} from 'rxjs';
+import {catchError, defer, Observable} from 'rxjs';
 import moment from 'moment';
 
 import {
@@ -23,6 +23,12 @@ import {
 import { VkAppOptions } from "../apps/models/vk-app-options.interface";
 
 declare const vkBridge: any;
+
+export interface VibeApiOptions {
+    body?: Record<string, unknown> | unknown[] | string;
+    queryParams?: Record<string, unknown>;
+    files?: Record<string, File | File[]>;
+}
 
 @Injectable()
 export class ApplicationService extends DataService<ApplicationItem> {
@@ -57,10 +63,36 @@ export class ApplicationService extends DataService<ApplicationItem> {
         ).pipe(catchError(this.handleError));
     }
 
-    getVibePreview(itemId: number): Observable<{html: string | null}> {
-        return this.httpClient.get<{html: string | null}>(
+    getVibePreview(itemId: number): Observable<{html: string | null; bridgeToken?: string}> {
+        return this.httpClient.get<{html: string | null; bridgeToken?: string}>(
             `${this.requestUrl}/${itemId}/vibe_preview`, this.httpOptions
         ).pipe(catchError(this.handleError));
+    }
+
+    callVibeApi(itemId: number, uuid: string, options: VibeApiOptions,
+                session: {sessionId?: string; dateSessionId?: string; vkLaunchParams?: string}): Observable<HttpResponse<Blob>> {
+        return defer(() => {
+            const payload = {body: options.body, queryParams: options.queryParams, ...session};
+            const files = new FormData();
+            let hasFiles = false;
+            for (const [name, value] of Object.entries(options.files ?? {})) {
+                for (const file of Array.isArray(value) ? value : [value]) {
+                    if (file instanceof File) {
+                        files.append(name, file);
+                        hasFiles = true;
+                    }
+                }
+            }
+            if (hasFiles) {
+                files.append('payload', JSON.stringify(payload));
+            }
+            return this.httpClient.post(`${this.requestUrl}/${itemId}/vibe_api/${uuid}`,
+                hasFiles ? files : payload, {
+                    headers: hasFiles ? this.httpOptionsFormData.headers : this.httpOptions.headers,
+                    observe: 'response',
+                    responseType: 'blob',
+                });
+        });
     }
 
     downloadItem(uuid: string): Observable<Blob> {
@@ -69,10 +101,10 @@ export class ApplicationService extends DataService<ApplicationItem> {
         }).pipe(catchError(this.handleError));
     }
 
-    editVibeApp(itemId: number, prompt: string): Observable<{vibeRevision: string}> {
+    editVibeApp(itemId: number, prompt: string, apiUuidList: string[]): Observable<{vibeRevision: string}> {
         const url = `${BASE_URL}${this.locale}/api/v1/ai_assistant/vibe/${itemId}`;
         return this.httpClient.post<{vibeRevision: string}>(
-            url, {prompt}, this.httpOptions
+            url, {prompt, apiUuidList}, this.httpOptions
         ).pipe(catchError(this.handleError));
     }
 

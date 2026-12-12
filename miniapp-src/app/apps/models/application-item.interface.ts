@@ -37,6 +37,7 @@ export interface ApplicationItem {
     appType?: 'no_code' | 'vibe_coding';
     vibeRevision?: string | null;
     vibeIframeHeight?: number;
+    vibeApis?: {uuid: string; name: string | null}[];
 }
 
 export interface ApplicationShareRequestParams {

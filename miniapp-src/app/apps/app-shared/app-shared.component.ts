@@ -210,7 +210,7 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
                     } else if (this.data.maintenance) {
                         this.maintenanceModalToggle();
                     } else if (this.data.appType === 'vibe_coding') {
-                        this.initializeVibeView();
+                        void this.initializeVibeView();
                     } else {
                         this.appInit();
                     }
@@ -235,9 +235,14 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
         }
     }
 
-    protected initializeVibeView(): void {
+    protected async initializeVibeView(): Promise<void> {
+        if (typeof vkBridge !== 'undefined' && window['isVKApp']) {
+            this.isVkApp = true;
+            await this.vkAppInit();
+        }
         if (!this.data.adultsOnly) {
             this.vibeReady = true;
+            this.cdr.markForCheck();
             return;
         }
         ApplicationService.getUserData(this.data.uuid, 'ageRestricted').then(value => {

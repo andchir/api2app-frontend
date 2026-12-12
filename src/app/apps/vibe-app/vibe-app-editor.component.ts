@@ -141,11 +141,15 @@ export class VibeAppEditorComponent implements AfterViewInit {
         if (!this.data.id) {
             return;
         }
-        this.modalService.showDynamicComponent(this.modalSlot, EditAppAiComponent, {vibeAppId: this.data.id})
+        this.modalService.showDynamicComponent(this.modalSlot, EditAppAiComponent, {
+            vibeAppId: this.data.id,
+            selectedApiList: [...(this.data.vibeApis ?? [])],
+        })
             .pipe(take(1), takeUntilDestroyed(this.destroyRef))
             .subscribe(reason => {
                 if (reason === 'submit') {
                     this.data.vibeRevision = this.modalService.content.vibeRevision;
+                    this.data.vibeApis = this.modalService.content.selectedApiList;
                     this.cdr.markForCheck();
                 }
             });

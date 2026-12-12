@@ -13,7 +13,7 @@
         "NoCodeAppDescription": "Crea una interfaz con bloques visuales y conecta tus API.",
         "VibeAppType": "Programador con IA (Vibe Coding)",
         "VibeAppDescription": "Describe tu idea y mejora la aplicación con el asistente de IA.",
-        "VibePromptHint": "Describe qué quieres crear o cambiar. La vista previa se actualizará cuando el asistente termine.",
+        "VibeApiPromptHint": "Selecciona las API que necesita la aplicación y describe qué quieres crear o cambiar. Los visitantes solo pueden llamar a las API publicadas.",
         "VibeLoadingPreview": "Cargando vista previa…",
         "VibeEmptyPreview": "Pide al asistente de IA que cree tu aplicación.",
         "VibePreviewError": "No se pudo cargar la aplicación.",

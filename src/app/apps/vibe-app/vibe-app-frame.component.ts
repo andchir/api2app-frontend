@@ -1,9 +1,11 @@
 import { NgIf } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectorRef, Component, HostListener, Input, OnChanges, OnDestroy, SimpleChanges, viewChild } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { Subscription } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 
-import { ApplicationService } from '../../services/application.service';
+import { ApiService } from '../../services/api.service';
+import { ApplicationService, VibeApiOptions } from '../../services/application.service';
 import { ElementIframeComponent } from '../components/elements/element-iframe/element-iframe.component';
 
 @Component({
@@ -25,14 +27,19 @@ import { ElementIframeComponent } from '../components/elements/element-iframe/el
 })
 export class VibeAppFrameComponent implements OnChanges, OnDestroy {
     @Input() itemId?: number;
+    @Input() appUuid?: string;
     @Input() name = '';
     @Input() revision?: string | null;
+    @Input() vkLaunchParams?: string;
     @Input() editor = false;
     @Input() height: number | string = '100dvh';
     document: SafeHtml | null = null;
     loading = false;
     failed = false;
+    private readonly iframe = viewChild(ElementIframeComponent);
     private request?: Subscription;
+    private apiRequests = new Subscription();
+    private bridgeToken?: string;
 
     constructor(
         private applicationService: ApplicationService,
@@ -55,14 +62,18 @@ export class VibeAppFrameComponent implements OnChanges, OnDestroy {
 
     reload(): void {
         this.request?.unsubscribe();
+        this.apiRequests.unsubscribe();
+        this.apiRequests = new Subscription();
+        this.bridgeToken = undefined;
         this.failed = false;
         this.loading = !!this.itemId;
         if (!this.itemId) {
             return;
         }
         this.request = this.applicationService.getVibePreview(this.itemId).subscribe({
-            next: ({html}) => {
+            next: ({html, bridgeToken}) => {
                 // Generated markup is used exclusively as srcdoc of the opaque-origin sandbox above.
+                this.bridgeToken = bridgeToken;
                 this.document = html === null ? null : this.sanitizer.bypassSecurityTrustHtml(html);
                 this.loading = false;
                 this.cdr.markForCheck();
@@ -75,7 +86,47 @@ export class VibeAppFrameComponent implements OnChanges, OnDestroy {
         });
     }
 
+    @HostListener('window:message', ['$event'])
+    onApiRequest(event: MessageEvent): void {
+        if (!this.itemId || !this.bridgeToken || event.origin !== 'null'
+            || event.source !== this.iframe()?.iframeEl()?.nativeElement.contentWindow) {
+            return;
+        }
+        const {data, ports: [port]} = event;
+        if (!port || data?.type !== 'api2app:call-api' || data.token !== this.bridgeToken) {
+            return;
+        }
+        if (typeof data.uuid !== 'string' || !/^[\da-f-]{36}$/i.test(data.uuid)) {
+            port.postMessage({status: 400});
+            port.close();
+            return;
+        }
+        const options: VibeApiOptions = data.options && typeof data.options === 'object' ? data.options : {};
+        const session: {sessionId?: string; dateSessionId?: string; vkLaunchParams?: string} = {
+            vkLaunchParams: this.vkLaunchParams || undefined,
+        };
+        try {
+            if (this.appUuid) {
+                session.sessionId = ApiService.getUserSessionId(this.appUuid);
+                session.dateSessionId = ApiService.getUserSessionId(this.appUuid, true);
+            }
+        } catch {
+            // Some embedded browsers disable local storage.
+        }
+        this.apiRequests.add(this.applicationService.callVibeApi(this.itemId, data.uuid, options, session).pipe(
+            finalize(() => port.close()),
+        ).subscribe({
+            next: response => port.postMessage({
+                status: response.status, contentType: response.headers.get('Content-Type'), body: response.body,
+            }),
+            error: (error: unknown) => port.postMessage(error instanceof HttpErrorResponse ? {
+                status: error.status, contentType: error.headers.get('Content-Type'), body: error.error,
+            } : {status: 0}),
+        }));
+    }
+
     ngOnDestroy(): void {
         this.request?.unsubscribe();
+        this.apiRequests.unsubscribe();
     }
 }

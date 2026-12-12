@@ -1,6 +1,7 @@
 @if (data.appType === 'vibe_coding') {
     <main class="relative h-dvh w-full">
-        <app-vibe-frame *ngIf="vibeReady" [itemId]="data.id" [name]="data.name" [revision]="data.vibeRevision"></app-vibe-frame>
+        <app-vibe-frame *ngIf="vibeReady" [itemId]="data.id" [appUuid]="data.uuid" [name]="data.name"
+                        [revision]="data.vibeRevision" [vkLaunchParams]="vkAppOptions.appLaunchParamsJson"></app-vibe-frame>
     </main>
 } @else {
 <header class="bg-white shadow-md sm:shadow" *ngIf="showHeader">

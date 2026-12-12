@@ -13,7 +13,7 @@
         "NoCodeAppDescription": "Erstelle eine Oberfläche aus visuellen Bausteinen und verbinde deine APIs.",
         "VibeAppType": "KI-Programmierer (Vibe Coding)",
         "VibeAppDescription": "Beschreibe deine Idee und verbessere die Anwendung mit dem KI-Assistenten.",
-        "VibePromptHint": "Beschreibe, was erstellt oder geändert werden soll. Die Vorschau wird aktualisiert, sobald der Assistent fertig ist.",
+        "VibeApiPromptHint": "Wähle die benötigten APIs aus und beschreibe, was erstellt oder geändert werden soll. Besucher können nur veröffentlichte APIs aufrufen.",
         "VibeLoadingPreview": "Vorschau wird geladen…",
         "VibeEmptyPreview": "Bitte den KI-Assistenten, deine Anwendung zu erstellen.",
         "VibePreviewError": "Die Anwendung konnte nicht geladen werden.",
