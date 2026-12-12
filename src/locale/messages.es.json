@@ -1,6 +1,8 @@
 {
     "locale": "es",
     "translations": {
+        "AssistantInputTokenLimit": "La solicitud contiene {$TOKEN_COUNT} tokens de entrada. El límite es de {$TOKEN_LIMIT}. Acorta la solicitud o contacta con un administrador.",
+        "AssistantOutputTokenLimit": "La respuesta de la IA alcanzó el límite de tokens. Prueba a dividir la tarea en partes más pequeñas.",
         "VibeDownloadEmpty": "Genera la aplicación con el asistente de IA antes de descargar sus archivos.",
         "ApplicationDownloadError": "No se pudo descargar la aplicación.",
         "VibeIframeHeight": "Altura de la vista previa (px)",

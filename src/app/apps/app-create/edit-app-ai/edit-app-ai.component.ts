@@ -190,7 +190,9 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
                     this.closeTimer = setTimeout(() => this.closeModal('submit'), this.vibeAppId ? 0 : 2500);
                 },
                 error: (err) => {
-                    this.errorMessage = this.localizeServerMessages(err?.error || err?.detail || $localize `Error.`);
+                    this.errorMessage = err?.code === 'input_token_limit_exceeded'
+                        ? $localize`:@@AssistantInputTokenLimit:The request contains ${err.input_tokens}:TOKEN_COUNT: input tokens. The limit is ${err.max_input_tokens}:TOKEN_LIMIT:. Shorten the request or contact an administrator.`
+                        : this.localizeServerMessages(err?.error || err?.detail || $localize `Error.`);
                     this.loadingMain = false;
                     this.workingStateStopped = true;
                     this.workingStateVisible = false;
@@ -202,6 +204,9 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
     localizeServerMessages(errorMessage: string): string {
         if (errorMessage === 'Daily usage limit exceeded.') {
             errorMessage = $localize`Daily usage limit exceeded.`;
+        }
+        if (errorMessage === 'The assistant reached the response token limit.') {
+            return $localize`:@@AssistantOutputTokenLimit:The AI assistant reached the response token limit. Try splitting the task into smaller parts.`;
         }
         if (errorMessage === 'Insufficient funds.') {
             errorMessage = $localize `Insufficient funds.`;

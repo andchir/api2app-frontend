@@ -1,6 +1,8 @@
 {
     "locale": "ru",
     "translations": {
+        "AssistantInputTokenLimit": "В запросе {$TOKEN_COUNT} входящих токенов. Лимит — {$TOKEN_LIMIT}. Сократите запрос или обратитесь к администратору.",
+        "AssistantOutputTokenLimit": "Ответ ИИ достиг лимита токенов. Попробуйте разбить задачу на части.",
         "VibeDownloadEmpty": "Сначала сгенерируйте приложение с помощью ИИ-ассистента.",
         "ApplicationDownloadError": "Не удалось скачать приложение.",
         "VibeIframeHeight": "Высота предпросмотра (пикс.)",

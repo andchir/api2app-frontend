@@ -1,6 +1,8 @@
 {
     "locale": "fr",
     "translations": {
+        "AssistantInputTokenLimit": "La requête contient {$TOKEN_COUNT} jetons d’entrée. La limite est de {$TOKEN_LIMIT}. Raccourcissez la requête ou contactez un administrateur.",
+        "AssistantOutputTokenLimit": "La réponse de l’IA a atteint la limite de jetons. Essayez de diviser la tâche en étapes plus courtes.",
         "VibeDownloadEmpty": "Générez l’application avec l’assistant IA avant de télécharger ses fichiers.",
         "ApplicationDownloadError": "Impossible de télécharger l’application.",
         "VibeIframeHeight": "Hauteur de l’aperçu (px)",

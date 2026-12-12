@@ -1,6 +1,8 @@
 {
     "locale": "de",
     "translations": {
+        "AssistantInputTokenLimit": "Die Anfrage enthält {$TOKEN_COUNT} Eingabetoken. Das Limit liegt bei {$TOKEN_LIMIT}. Kürze die Anfrage oder wende dich an einen Administrator.",
+        "AssistantOutputTokenLimit": "Die KI-Antwort hat das Tokenlimit erreicht. Teile die Aufgabe in kleinere Schritte auf.",
         "VibeDownloadEmpty": "Erstelle die Anwendung mit dem KI-Assistenten, bevor du ihre Dateien herunterlädst.",
         "ApplicationDownloadError": "Die Anwendung konnte nicht heruntergeladen werden.",
         "VibeIframeHeight": "Vorschauhöhe (px)",

@@ -1,6 +1,8 @@
 {
     "locale": "uk",
     "translations": {
+        "AssistantInputTokenLimit": "Запит містить {$TOKEN_COUNT} вхідних токенів. Ліміт — {$TOKEN_LIMIT}. Скоротіть запит або зверніться до адміністратора.",
+        "AssistantOutputTokenLimit": "Відповідь ШІ досягла ліміту токенів. Спробуйте розділити завдання на частини.",
         "VibeDownloadEmpty": "Спочатку згенеруйте застосунок за допомогою ШІ-асистента.",
         "ApplicationDownloadError": "Не вдалося завантажити застосунок.",
         "VibeIframeHeight": "Висота попереднього перегляду (пікс.)",
