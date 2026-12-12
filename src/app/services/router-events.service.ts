@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd, UrlTree } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })
 export class RouterEventsService {
@@ -27,6 +27,15 @@ export class RouterEventsService {
             return this.previousUrl.split('?')[0];
         }
         return this.previousUrl;
+    }
+
+    getPreviousNavigationUrl(): UrlTree | undefined {
+        const navigation = this.router.getCurrentNavigation() ?? this.router.lastSuccessfulNavigation;
+        const previousUrl = navigation?.previousNavigation?.finalUrl;
+        if (previousUrl && navigation.finalUrl?.toString() !== previousUrl.toString()) {
+            return previousUrl;
+        }
+        return undefined;
     }
 
     public getCurrentUrl(withoutQueryParams: boolean = false) {

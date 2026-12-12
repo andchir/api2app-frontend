@@ -1,11 +1,41 @@
 <div class="flex flex-wrap justify-center gap-4 mb-8" *ngIf="userSubject$ | async">
-    <a class="inline-block rounded bg-indigo-600 px-8 py-3 text-sm font-medium text-white transition hover:scale-110 hover:shadow-xl focus:outline-none focus:ring active:bg-indigo-500"
-       routerLink="../create"
-       routerLinkActive="active" i18n>Create New Application</a>
+    <button type="button" class="inline-block rounded bg-indigo-600 px-8 py-3 text-sm font-medium text-white transition hover:scale-110 hover:shadow-xl focus:outline-none focus:ring active:bg-indigo-500"
+            (click)="appTypeDialog.showModal()" i18n>Create New Application</button>
     <button type="button" class="inline-block rounded border border-current px-8 py-3 text-sm font-medium text-indigo-600 transition hover:scale-110 hover:shadow-xl focus:outline-none focus:ring active:text-indigo-500"
             (click)="showImportApiModal()"
             i18n>Import</button>
 </div>
+
+<dialog #appTypeDialog aria-labelledby="app-type-title"
+        class="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/60 backdrop:backdrop-blur-sm">
+    <div class="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-7">
+        <h2 id="app-type-title" class="text-xl font-semibold sm:text-2xl" i18n="@@ChooseAppType">Choose an application type</h2>
+        <button type="button" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                (click)="appTypeDialog.close()" aria-label="Close modal" i18n-aria-label>
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div class="grid gap-3 p-5 sm:grid-cols-2 sm:gap-4 sm:p-7">
+        <a routerLink="../create" (click)="appTypeDialog.close()"
+           class="group flex gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 sm:flex-col">
+            <img class="h-14 w-14 shrink-0" src="assets/img/app-type-no-code.svg" alt="">
+            <div class="flex-1">
+                <h3 class="font-semibold" i18n="@@NoCodeAppType">No programming (No-code)</h3>
+                <p class="mt-1 text-sm leading-5 text-slate-600" i18n="@@NoCodeAppDescription">Assemble an interface from visual blocks and connect your APIs.</p>
+            </div>
+            <i class="bi bi-arrow-up-right text-indigo-600 transition group-hover:-translate-y-0.5 sm:self-end" aria-hidden="true"></i>
+        </a>
+        <a routerLink="../create/vibe" (click)="appTypeDialog.close()"
+           class="group flex gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-violet-400 hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600 sm:flex-col">
+            <img class="h-14 w-14 shrink-0" src="assets/img/app-type-vibe.svg" alt="">
+            <div class="flex-1">
+                <h3 class="font-semibold" i18n="@@VibeAppType">AI Programmer (Vibe Coding)</h3>
+                <p class="mt-1 text-sm leading-5 text-slate-600" i18n="@@VibeAppDescription">Describe your idea and refine the application with the AI assistant.</p>
+            </div>
+            <i class="bi bi-arrow-up-right text-violet-600 transition group-hover:-translate-y-0.5 sm:self-end" aria-hidden="true"></i>
+        </a>
+    </div>
+</dialog>
 
 <div class="relative z-10" *ngIf="loading">
     <div role="status" class="absolute right-1/2 translate-x-1/2 top-3">
@@ -52,6 +82,7 @@
 
                     <button class="flex-grow relative inline-flex items-center justify-center p-0.5 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-teal-300 to-lime-300 group-hover:from-teal-300 group-hover:to-lime-300 focus:ring-4 focus:outline-none focus:ring-lime-200"
                             ngxTippy="Download"
+                            *ngIf="item.appType !== 'vibe_coding'"
                             [tippyProps]="{placement: 'bottom'}"
                             i18n-ngxTippy
                             (click)="downloadItem(item)">
@@ -59,6 +90,13 @@
                             <i class="bi bi-download"></i>
                         </span>
                     </button>
+
+                    <a [href]="dataService.getPreviewUrl(item)" target="_blank" rel="noopener"
+                       class="flex flex-grow items-center justify-center rounded-lg border border-indigo-300 text-indigo-700 hover:bg-indigo-50"
+                       aria-label="Open application" i18n-aria-label="@@VibeOpenApp"
+                       ngxTippy="Preview" [tippyProps]="{placement: 'bottom'}" i18n-ngxTippy>
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                    </a>
 
                     <button class="flex-grow relative inline-flex items-center justify-center p-0.5 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-red-200 via-red-300 to-yellow-200 group-hover:from-red-200 group-hover:via-red-300 group-hover:to-yellow-200 focus:ring-4 focus:outline-none focus:ring-red-100"
                             ngxTippy="Delete"

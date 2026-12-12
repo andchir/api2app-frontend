@@ -1,0 +1,93 @@
+<header class="bg-white shadow sticky top-0 z-[21]">
+    <div class="mx-auto max-w-7xl py-3 px-4 sm:px-6 lg:px-8">
+
+        <div class="block lg:flex justify-between">
+
+            <nav aria-label="Breadcrumb" class="flex mb-0 sm:mb-3 lg:mb-0">
+                <ol class="flex w-full lg:w-auto overflow-hidden rounded-lg border border-gray-300 text-gray-600">
+                    <li class="flex items-center">
+                        <a class="flex h-10 items-center gap-1.5 bg-gray-200 px-4 transition hover:text-gray-900"
+                            [routerLink]="['/apps', 'personal']">
+                            <i class="bi bi-house-door"></i>
+                            <span class="ms-1.5 text-xs font-medium" i18n>Applications</span>
+                        </a>
+                    </li>
+                    <li class="relative flex grow items-center">
+                        <span class="absolute inset-y-0 -start-px h-10 w-4 bg-gray-200 [clip-path:_polygon(0_0,_0%_100%,_100%_50%)] rtl:rotate-180"></span>
+                        <span class="flex h-10 grow items-center justify-center bg-white pe-4 ps-8 text-xs font-medium transition hover:text-gray-900">
+                            <span *ngIf="saved" i18n>Edit</span>
+                            <span *ngIf="!saved" i18n>Create</span>
+                        </span>
+                    </li>
+                </ol>
+            </nav>
+
+            <div class="flex flex-wrap justify-center gap-2 pt-2 sm:pt-0">
+                <div class="flex justify-center gap-2">
+                    <div>
+                        <a class="inline-flex items-center text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-4 py-2.5 shadow-sm"
+                           [attr.href]="previewUrl" target="_blank" rel="noopener"
+                           [attr.aria-disabled]="previewUrl ? null : 'true'" [class.opacity-50]="!previewUrl">
+                            <i class="bi bi-eye me-2"></i>
+                            <span i18n>Preview</span>
+                        </a>
+                    </div>
+                    <div>
+                        <button type="button"
+                                class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-4 py-2.5 shadow-sm disabled:opacity-50"
+                                ngxTippy="Settings"
+                                i18n-ngxTippy
+                                [tippyProps]="{placement: 'bottom'}"
+                                (click)="settings.emit()" aria-label="Settings" i18n-aria-label>
+                            <i class="bi bi-gear"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex gap-2 justify-center">
+                    <div>
+                        <button type="button"
+                                class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-4 py-2.5 shadow-sm disabled:opacity-50"
+                                ngxTippy="Clone Application"
+                                i18n-ngxTippy
+                                [tippyProps]="{placement: 'bottom'}"
+                                (click)="clone.emit()" [disabled]="requiresSavedApp && !saved" aria-label="Clone Application" i18n-aria-label>
+                            <i class="bi bi-copy"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <button type="button"
+                                class="text-white bg-blue-500 border border-blue-500 focus:outline-none hover:bg-blue-600 focus:ring-4 focus:ring-blue-200 font-medium rounded-lg text-sm px-4 py-2.5 shadow-sm transition duration-500 ease disabled:opacity-50"
+                                ngxTippy="AI-assisted development"
+                                i18n-ngxTippy
+                                [tippyProps]="{placement: 'bottom'}"
+                                (click)="assistant.emit()" [disabled]="requiresSavedApp && !saved" aria-label="AI-assisted development" i18n-aria-label>
+                            <svg width="20" height="20" viewBox="0 0 160 160" version="1.1" fill="#000000" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
+                                <g stroke-width="0" /><g stroke-linecap="round" stroke-linejoin="round" />
+                                <g transform="matrix(0.41423006,0,0,0.41423006,-25.704342,-25.800339)">
+                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                        <g fill="#ffffff" transform="translate(64,64)">
+                                            <path d="M 320,64 V 320 H 64 V 64 Z M 171.74939,128 H 146.81784 L 99.484039,256 h 22.492591 l 8.93641,-25.023 h 56.662 L 196.31961,256 h 23.84756 z m 88.34439,0 h -22.40226 v 128 h 22.40226 z m -100.99905,21.47526 22.31431,63.85774 h -44.274 z M 341.33333,256 H 384 v 42.66667 H 341.33333 Z M 85.333333,341.33333 H 128 V 384 H 85.333333 Z m 85.333337,0 h 42.66666 V 384 H 170.66667 Z M 85.333333,0 H 128 V 42.666667 H 85.333333 Z M 256,341.33333 h 42.66667 V 384 H 256 Z M 170.66667,0 h 42.66666 V 42.666667 H 170.66667 Z M 256,0 h 42.66667 V 42.666667 H 256 Z m 85.33333,170.66667 H 384 v 42.66666 H 341.33333 Z M 0,256 h 42.666667 v 42.66667 H 0 Z M 341.33333,85.333333 H 384 V 128 H 341.33333 Z M 0,170.66667 h 42.666667 v 42.66666 H 0 Z M 0,85.333333 H 42.666667 V 128 H 0 Z" />
+                                        </g>
+                                    </g>
+                                </g>
+                            </svg>
+                        </button>
+                    </div>
+                    <div>
+                        <button type="button" class="border border-green-500 bg-green-500 text-white rounded-md px-6 py-2 transition duration-500 ease select-none hover:bg-green-600 focus:outline-none focus:shadow-outline"
+                                [disabled]="saving"
+                                (click)="save.emit()">
+                            <svg aria-hidden="true" class="inline w-4 h-4 mr-2 text-gray-200 animate-spin fill-gray-600 " viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg" *ngIf="saving">
+                                <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor"/>
+                                <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill"/>
+                            </svg>
+                            <i class="bi bi-check me-1"></i>
+                            <span i18n>Save</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</header>

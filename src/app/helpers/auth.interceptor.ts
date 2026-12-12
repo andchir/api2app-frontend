@@ -25,8 +25,8 @@ export class AuthInterceptor implements HttpInterceptor {
     intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<Object>> {
         let authReq = req;
         const token = this.tokenStorageService.getToken();
+        const backendRequest = this.isBackendUrl(req.url);
         const urlsWhitelist = [
-            `${BASE_URL}api/v1/proxy`,
             `${BASE_URL}${this.locale}/api/v1/auth/users/`,
             `${BASE_URL}${this.locale}/api/v1/auth/users/activation/`,
             `${BASE_URL}${this.locale}/api/v1/auth/users/reset_password/`,
@@ -45,7 +45,7 @@ export class AuthInterceptor implements HttpInterceptor {
         if (authReq.url.match(/\/applications\/[^\/]+\/shared$/)) {
             urlsWhitelist.push(authReq.url);
         }
-        if (token != null && !urlsWhitelist.includes(authReq.url) && authReq.url.includes(BASE_URL)) {
+        if (token != null && backendRequest && !urlsWhitelist.includes(authReq.url)) {
             authReq = this.addTokenHeader(req, token);
         }
         return next.handle(authReq)
@@ -53,17 +53,28 @@ export class AuthInterceptor implements HttpInterceptor {
                 if (error instanceof HttpErrorResponse
                     && [401, 403].includes(error.status)
                     && !urlsWhitelist.includes(authReq.url)
-                    && authReq.url.includes(BASE_URL)) {
+                    && backendRequest) {
                         return this.handle401Error(authReq, next);
                 }
                 return throwError(error);
             }));
     }
 
+    private isBackendUrl(url: string): boolean {
+        try {
+            const destination = new URL(url, document.baseURI);
+            const backend = new URL(BASE_URL, document.baseURI);
+            return destination.origin === backend.origin && destination.pathname.startsWith(backend.pathname);
+        } catch {
+            return false;
+        }
+    }
+
     private handle401Error(request: HttpRequest<any>, next: HttpHandler) {
         const token = this.tokenStorageService.getRefreshToken();
 
-        const inferenceUrls = [
+        const publicRequestUrls = [
+            `${BASE_URL}api/v1/proxy`,
             `${BASE_URL}${this.locale}/api/v1/inference`,
             `${BASE_URL}api/v1/inference`
         ];
@@ -83,7 +94,7 @@ export class AuthInterceptor implements HttpInterceptor {
                 catchError((err) => {
                     this.isRefreshing = false;
 
-                    if (inferenceUrls.includes(request.url)) {
+                    if (publicRequestUrls.includes(request.url)) {
                         return next.handle(this.removeTokenHeader(request));
                     } else {
                         this.tokenStorageService.signOut();

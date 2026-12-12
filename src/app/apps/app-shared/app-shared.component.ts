@@ -9,7 +9,7 @@ import {
     OnInit, QueryList, ViewChild, ViewChildren, ViewContainerRef
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, Params, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router, UrlTree } from '@angular/router';
 import { HttpResponse } from '@angular/common/http';
 import { DomSanitizer } from '@angular/platform-browser';
 
@@ -58,6 +58,7 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
     @Input('itemUuid') itemUuid: string;
     @Input('showHeader') showHeader: boolean = true;
     @Input('needBackButton') needBackButton: boolean|null = null;
+    backUrl?: UrlTree;
     @Input('noBorder') noBorder: boolean = false;
     errors: AppErrors = {};
     message: string = '';
@@ -75,6 +76,7 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
     submitted: boolean = false;
     previewMode: boolean = true;
     maintenanceModalActive: boolean = false;
+    vibeReady = false;
     windowScrolled: boolean = false;
     scrollButtonsHidden: boolean = false;
     private scrolledUpAfterButtonsHidden: boolean = false;
@@ -133,6 +135,10 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
         return this.appPriceService.pricePerUse;
     }
 
+    private get privatePreview(): boolean {
+        return this.route.snapshot.data['privatePreview'] === true;
+    }
+
     get appEditUrl(): string {
         const baseUrl = `${window.location.protocol}//${window.location.host}`;
         return environment.production && this.data.language
@@ -142,21 +148,21 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.data.blocks = [];
+        this.isShared = !this.privatePreview;
         this.isLoggedIn = !!this.tokenStorageService.getToken();
         this.authService.userSubject
             .pipe(takeUntil(this.destroyed$))
             .subscribe((user) => {
                 const userId = user ? parseInt(user.url.split('/').pop()) : 0;
-                this.isOwner = !!user && this.data.user_id === userId;
+                this.isOwner = !!user && (this.privatePreview ? !!this.data.id : this.data.user_id === userId);
                 this.isLoggedIn = !!user;
                 this.cdr.markForCheck();
             });
         if (!this.itemUuid) {
-            this.itemUuid = this.route.snapshot.paramMap.get('uuid');
+            this.itemUuid = this.route.snapshot.paramMap.get(this.privatePreview ? 'id' : 'uuid');
         }
-        if (this.needBackButton === null) {
-            this.needBackButton = !!this.routerEventsService.getPreviousUrl();
-        }
+        this.backUrl = this.routerEventsService.getPreviousNavigationUrl();
+        this.needBackButton ??= !!this.backUrl;
         if (this.itemUuid) {
             this.getData();
         }
@@ -202,7 +208,10 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
     getData(): void {
         this.errors[this.itemUuid] = {};
         this.loading = true;
-        this.dataService.getItemByUuidShared(this.itemUuid)
+        const request$ = this.privatePreview
+            ? this.dataService.getItem(Number(this.itemUuid))
+            : this.dataService.getItemByUuidShared(this.itemUuid);
+        request$
             .pipe(takeUntil(this.destroyed$))
             .subscribe({
                 next: (res) => {
@@ -215,8 +224,12 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
                     });
                     this.titleService.setTitle(`${this.data.name} - ${APP_NAME}`);
                     this.loading = false;
-                    if (this.data.maintenance) {
+                    if (this.privatePreview && this.data.appType === 'vibe_coding') {
+                        this.vibeReady = true;
+                    } else if (this.data.maintenance) {
                         this.maintenanceModalToggle();
+                    } else if (this.data.appType === 'vibe_coding') {
+                        this.initializeVibeView();
                     } else {
                         this.appInit();
                     }
@@ -227,6 +240,7 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
                     this.data.name = $localize `Page not found`;
                     this.errors[this.itemUuid] = err;
                     this.loading = false;
+                    this.cdr.markForCheck();
                 }
             });
     }
@@ -240,11 +254,26 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
         }
     }
 
+    protected initializeVibeView(): void {
+        if (!this.data.adultsOnly) {
+            this.vibeReady = true;
+            return;
+        }
+        ApplicationService.getUserData(this.data.uuid, 'ageRestricted').then(value => {
+            if (value === false) {
+                this.vibeReady = true;
+                this.cdr.markForCheck();
+            } else {
+                this.adultAppRestrict();
+            }
+        }).catch(() => this.adultAppRestrict());
+    }
+
     createAppOptions(): void {
         this.checkExistenceTab();
         const currentUser = this.tokenStorageService.getUser();
         const currentUserId = currentUser ? parseInt(currentUser.url.split('/').pop()) : 0;
-        this.isOwner = this.data.user_id === currentUserId;
+        this.isOwner = this.privatePreview || this.data.user_id === currentUserId;
 
         if (this.data.adultsOnly) {
             ApplicationService.getUserData(this.data.uuid, 'ageRestricted')
@@ -2443,6 +2472,10 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
                 next: (reason) => {
                     this.restorePageScroll();
                     if (reason === 'confirmed') {
+                        if (this.data.appType === 'vibe_coding') {
+                            this.vibeReady = true;
+                            this.cdr.markForCheck();
+                        }
                         this.applyUserDataValues();
                     }
                     // console.log(reason);
@@ -2586,15 +2619,6 @@ export class ApplicationSharedComponent implements OnInit, OnDestroy {
                     // console.log(err);
                 }
             });
-    }
-
-    navigateBack(event?: MouseEvent) {
-        if (event) {
-            event.preventDefault();
-        }
-        const url = this.routerEventsService.getPreviousUrl(true);
-        const queryParams = this.routerEventsService.getPreviousQueryParams();
-        this.router.navigate([url], {queryParams});
     }
 
     private normalizeRatingValue(value: string | number | null): number {

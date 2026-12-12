@@ -30,7 +30,10 @@ export class ElementIframeComponent implements OnDestroy {
     readonly editorMode = input(false);
     readonly pageUrl = input('');
     readonly htmlContent = input('');
-    readonly height = input(600);
+    // undefined selects the regular iframe, while null renders an empty isolated iframe.
+    readonly isolatedDocument = input<SafeHtml | null | undefined>(undefined);
+    readonly iframeTitle = input('');
+    readonly height = input<number | string>(600);
     readonly useResizer = input(false);
     readonly useRefreshButton = input(false);
     readonly useFullscreenButton = input(false);
@@ -68,11 +71,12 @@ export class ElementIframeComponent implements OnDestroy {
     readonly isResizerEnabled = computed(() => this.useResizer() && !this.isMobileScreen());
     private readonly windowHeight = signal(typeof window === 'undefined' ? 600 : window.innerHeight);
     private readonly controlsPanelHeight = signal(0);
-    readonly heightCurrent = computed(() =>
-        this.isFullScreenMode()
+    readonly heightCurrent = computed(() => {
+        const height = this.isFullScreenMode()
             ? Math.max(0, this.windowHeight() - this.controlsPanelHeight())
-            : this.height()
-    );
+            : this.height();
+        return typeof height === 'number' ? `${height}px` : height;
+    });
 
     private pageOverflowBeforeScrollLock?: {body: string, documentElement: string};
     private pageScrollBeforeScrollLock?: {x: number, y: number};

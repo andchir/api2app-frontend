@@ -1,0 +1,24 @@
+<app-editor-toolbar [saved]="!!data.id" [saving]="saving" [requiresSavedApp]="true" [previewUrl]="previewUrl"
+                    (settings)="settingsOpen = true" (clone)="cloneApplication()"
+                    (assistant)="openAssistant()" (save)="saveData()"></app-editor-toolbar>
+
+<main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-4 mb-5 md:grid-cols-2">
+        <div class="flex gap-3">
+            <app-upload-image-circle [imageUrl]="data.image" [(ngModel)]="files.image"></app-upload-image-circle>
+            <form class="flex-grow" (ngSubmit)="saveData()">
+                <label for="vibe-name" class="block mb-2" i18n>Application name</label>
+                <input id="vibe-name" name="name" [(ngModel)]="data.name" required maxlength="200"
+                       placeholder="Enter Application Name" i18n-placeholder
+                       class="block w-full rounded-md border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 shadow-inner">
+            </form>
+        </div>
+    </div>
+
+    <app-vibe-frame [itemId]="data.id" [name]="data.name" [revision]="data.vibeRevision"
+                    [editor]="true" [height]="previewHeight"></app-vibe-frame>
+</main>
+
+<app-editor-settings [data]="data" [open]="settingsOpen" (closed)="settingsOpen = false"></app-editor-settings>
+<app-alert [(message)]="message" [type]="messageType"></app-alert>
+<ng-template #modalSlot></ng-template>

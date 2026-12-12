@@ -144,21 +144,21 @@ const TRANSFORMS = {
             desc: 'ngOnInit: static "data" item + VK init instead of router uuid/auth bootstrap',
             from: `    ngOnInit(): void {
         this.data.blocks = [];
+        this.isShared = !this.privatePreview;
         this.isLoggedIn = !!this.tokenStorageService.getToken();
         this.authService.userSubject
             .pipe(takeUntil(this.destroyed$))
             .subscribe((user) => {
                 const userId = user ? parseInt(user.url.split('/').pop()) : 0;
-                this.isOwner = !!user && this.data.user_id === userId;
+                this.isOwner = !!user && (this.privatePreview ? !!this.data.id : this.data.user_id === userId);
                 this.isLoggedIn = !!user;
                 this.cdr.markForCheck();
             });
         if (!this.itemUuid) {
-            this.itemUuid = this.route.snapshot.paramMap.get('uuid');
+            this.itemUuid = this.route.snapshot.paramMap.get(this.privatePreview ? 'id' : 'uuid');
         }
-        if (this.needBackButton === null) {
-            this.needBackButton = !!this.routerEventsService.getPreviousUrl();
-        }
+        this.backUrl = this.routerEventsService.getPreviousNavigationUrl();
+        this.needBackButton ??= !!this.backUrl;
         if (this.itemUuid) {
             this.getData();
         }
@@ -178,7 +178,7 @@ const TRANSFORMS = {
         this.checkExistenceTab();
         const currentUser = this.tokenStorageService.getUser();
         const currentUserId = currentUser ? parseInt(currentUser.url.split('/').pop()) : 0;
-        this.isOwner = this.data.user_id === currentUserId;
+        this.isOwner = this.privatePreview || this.data.user_id === currentUserId;
 
         if (this.data.adultsOnly) {
 `,
@@ -200,24 +200,23 @@ const TRANSFORMS = {
         }
 `,
         },
-        {
-            desc: 'navigateBack: no router history — the back button is not used',
-            from: `    navigateBack(event?: MouseEvent) {
-        if (event) {
-            event.preventDefault();
-        }
-        const url = this.routerEventsService.getPreviousUrl(true);
-        const queryParams = this.routerEventsService.getPreviousQueryParams();
-        this.router.navigate([url], {queryParams});
-    }
-`,
-            to: `    navigateBack(event?: MouseEvent) {
-
-    }
-`,
-        },
     ],
     'apps/app-shared/app-shared.component.html': [
+        {
+            desc: 'layout: omit the hosted Vibe Coding iframe from the static mini app',
+            from: `@if (data.appType === 'vibe_coding') {
+    <main class="relative h-dvh w-full">
+        <app-vibe-frame *ngIf="vibeReady" [itemId]="data.id" [name]="data.name" [revision]="data.vibeRevision"></app-vibe-frame>
+    </main>
+} @else {
+`,
+            to: '',
+        },
+        {
+            desc: 'layout: close the template section removed with the Vibe Coding iframe',
+            from: `}\n<app-view-back *ngIf="needBackButton" [url]="backUrl"></app-view-back>\n`,
+            to: '',
+        },
         {
             desc: 'header: no extra offset for the back button',
             from: `        <div class="flex justify-center gap-3 items-center"
@@ -236,20 +235,6 @@ const TRANSFORMS = {
                         <i class="bi bi-pencil"></i>
                     </a>
                 </div>
-`,
-            to: '',
-        },
-        {
-            desc: 'layout: no fixed back button (needBackButton)',
-            from: `<div class="fixed top-2 left-2 lg:top-4 lg:left-4 z-20" *ngIf="needBackButton">
-    <button type="button"
-            class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg px-2 py-1 lg:px-4 lg:py-2 text-2xl"
-            title="Back"
-            i18n-title
-            (click)="navigateBack($event)">
-        <i class="bi bi-chevron-left"></i>
-    </button>
-</div>
 `,
             to: '',
         },

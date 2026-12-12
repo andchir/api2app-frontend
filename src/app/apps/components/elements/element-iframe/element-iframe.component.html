@@ -6,15 +6,25 @@
             <div class="mx-auto" [ngStyle]="{'width': iframeWidth() + '%'}">
                 <div class="w-full flex items-stretch">
                     <div class="iframe-wrapper w-full">
-                        <iframe [attr.srcdoc]="htmlContent() ? safeHtmlContent() : null"
+                        @if (isolatedDocument() !== undefined) {
+                            <iframe [srcdoc]="isolatedDocument() ?? ''"
+                                    [style.height]="heightCurrent()"
+                                    [class.pointer-events-none]="isResizing()"
+                                    [title]="iframeTitle()"
+                                    class="block w-full bg-white"
+                                    sandbox="allow-scripts"
+                                    referrerpolicy="no-referrer" #iframeEl></iframe>
+                        } @else {
+                            <iframe [attr.srcdoc]="htmlContent() ? safeHtmlContent() : null"
                                 [attr.src]="!htmlContent() ? safeUrl() : null"
-                                [ngStyle]="{'height': heightCurrent() + 'px'}"
+                                [style.height]="heightCurrent()"
                                 [ngClass]="{'pointer-events-none': isResizing() || editorMode()}"
                                 class="block w-full"
                                 frameborder="0"
                                 sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-modals allow-forms allow-downloads"
                                 allow="accelerometer; autoplay; microphone; camera; clipboard-read; clipboard-write; display-capture; midi;"
                                 allowfullscreen #iframeEl></iframe>
+                        }
                     </div>
 
                     @if (isResizerEnabled()) {

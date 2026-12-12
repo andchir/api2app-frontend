@@ -187,14 +187,6 @@ export abstract class DataService<T extends {id: number}> {
             );
     }
 
-    downloadItem(uuid: string): Observable<{success: boolean, file_name?: string}> {
-        const url = `${this.requestUrl}/${uuid}/download`
-        return this.httpClient.post<{success: boolean, file_name?: string}>(url, {}, this.httpOptions)
-            .pipe(
-                catchError(this.handleError)
-            );
-    }
-
     createParams(options: any): HttpParams {
         let params = new HttpParams();
         for (const name in options) {

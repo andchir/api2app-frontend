@@ -50,6 +50,7 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
     isSettingsActive = false;
     saving = false;
     itemId: number = 0;
+    previewUrl?: string;
     selectedElement: AppBlockElement;
     selectedBlock: AppBlock;
     files: {[key: string]: File} = {image: null};
@@ -214,7 +215,7 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
         this.route.queryParams
             .pipe(takeUntil(this.destroyed$))
             .subscribe((params: Params) => {
-                if (!params['tab']) {
+                if (!params['tab'] || this.data.appType === 'vibe_coding') {
                     return;
                 }
                 this.tabIndex = parseInt(params['tab']) - 1;
@@ -232,8 +233,14 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
             .subscribe({
                 next: (res) => {
                     this.data = res;
-                    this.appPriceService.setBasePrice(this.data.pricePerUse);
+                    this.previewUrl = this.dataService.getPreviewUrl(res);
                     this.loading = false;
+                    if (res.appType === 'vibe_coding') {
+                        this.titleService.setTitle(`${res.name} - ${APP_NAME}`);
+                        this.cdr.markForCheck();
+                        return;
+                    }
+                    this.appPriceService.setBasePrice(this.data.pricePerUse);
                     this.data.blocks.forEach((block, blockIndex) => {
                         if (typeof block.tabIndex === 'undefined') {
                             block.tabIndex = 0;
@@ -609,20 +616,6 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
         });
     }
 
-    appPreview(): void {
-        this.message = '';
-        if (!this.data.shared || !this.data.uuid) {
-            this.messageType = 'error';
-            this.message = $localize `The application must be published (can be hidden).`;
-            return;
-        }
-        const baseUrl = `${window.location.protocol}//${window.location.host}`;
-        const url = environment.production && this.data.language
-            ? `${baseUrl}/${this.data.language}/apps/shared/${this.data.slug || this.data.uuid}`
-            : `${baseUrl}/apps/shared/${this.data.slug || this.data.uuid}`;
-        window.open(url, '_blank').focus();
-    }
-
     appSettingsToggle(): void {
         this.isSettingsActive = !this.isSettingsActive;
     }
@@ -670,7 +663,8 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
                         const image = this.data.image;
                         const shared = this.data.shared;
                         const hidden = this.data.hidden;
-                        Object.assign(this.data, newAppData, {id: appId, uuid: appUuid, uuid_embed, image, shared, hidden});
+                        const {appType, vibeRevision} = this.data;
+                        Object.assign(this.data, newAppData, {id: appId, uuid: appUuid, uuid_embed, image, shared, hidden, appType, vibeRevision});
                         this.cdr.detectChanges();
                     }
                 }
@@ -884,6 +878,7 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
                     this.data.id = this.itemId;
                     this.data.uuid = res.uuid;
                     this.data.language = res.language;
+                    this.previewUrl = this.dataService.getPreviewUrl(res);
                     this.loading = false;
                     this.saving = false;
                     this.message = $localize `Saved successfully.`;

@@ -1,5 +1,7 @@
+import { Location } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable, LOCALE_ID } from '@angular/core';
+import { Router } from '@angular/router';
 import { BASE_URL } from '../../environments/environment';
 import { environment } from '../../environments/environment';
 
@@ -30,15 +32,47 @@ export class ApplicationService extends DataService<ApplicationItem> {
 
     constructor(
         @Inject(LOCALE_ID) public locale: string,
-        httpClient: HttpClient
+        httpClient: HttpClient,
+        private router: Router,
+        private location: Location,
     ) {
         super(httpClient);
         this.requestUrl = `assets/app_`;
     }
 
+    getPreviewUrl(app: ApplicationItem): string {
+        const route = app.shared
+            ? ['/apps', 'shared', app.slug || app.uuid]
+            : ['/apps', 'view', app.id];
+        const path = this.router.serializeUrl(this.router.createUrlTree(route));
+        if (app.shared && environment.production && /^[a-z]{2}$/.test(app.language)) {
+            return `/${app.language}${path}`;
+        }
+        return this.location.prepareExternalUrl(path);
+    }
+
     saveSlug(itemId: number, slug: string | null): Observable<{slug: string | null}> {
         return this.httpClient.post<{slug: string | null}>(
             `${this.requestUrl}/${itemId}/slug`, {slug}, this.httpOptions
+        ).pipe(catchError(this.handleError));
+    }
+
+    getVibePreview(itemId: number): Observable<{html: string | null}> {
+        return this.httpClient.get<{html: string | null}>(
+            `${this.requestUrl}/${itemId}/vibe_preview`, this.httpOptions
+        ).pipe(catchError(this.handleError));
+    }
+
+    downloadItem(uuid: string): Observable<Blob> {
+        return this.httpClient.post(`${this.requestUrl}/${uuid}/download`, {}, {
+            ...this.httpOptions, responseType: 'blob',
+        }).pipe(catchError(this.handleError));
+    }
+
+    editVibeApp(itemId: number, prompt: string): Observable<{vibeRevision: string}> {
+        const url = `${BASE_URL}${this.locale}/api/v1/ai_assistant/vibe/${itemId}`;
+        return this.httpClient.post<{vibeRevision: string}>(
+            url, {prompt}, this.httpOptions
         ).pipe(catchError(this.handleError));
     }
 
@@ -735,6 +769,7 @@ export class ApplicationService extends DataService<ApplicationItem> {
             id: 0,
             name: '',
             uuid: '',
+            appType: 'no_code',
             shared: false,
             hidden: false,
             advertising: true,

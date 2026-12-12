@@ -19,6 +19,7 @@ import {NgxTippyModule} from 'ngx-tippy-wrapper';
 import {SharedModule} from '../../../shared.module';
 import {ApiItem} from '../../../apis/models/api-item.interface';
 import {ApiService} from '../../../services/api.service';
+import {ApplicationService} from '../../../services/application.service';
 import {ApplicationItem} from '../../models/application-item.interface';
 import {AiAssistantAnimationComponent} from "../a-assistant-animation/ai-assistant-animation.component";
 
@@ -41,6 +42,8 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
     prompt: string = '';
     selectedUuid: string | null = null;
     appData: ApplicationItem;
+    vibeAppId: number | null = null;
+    vibeRevision: string | null = null;
     selectedApiList: Partial<ApiItem>[] = [];
     selectedApi: ApiItem;
     items$: Observable<ApiItem[]>;
@@ -50,36 +53,39 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
     workingStateStopped = false;
     searchInput$ = new Subject<string>();
     destroyed$: Subject<void> = new Subject();
+    private greetingTimer: ReturnType<typeof setTimeout>;
+    private closeTimer: ReturnType<typeof setTimeout>;
 
     constructor(
         protected cdr: ChangeDetectorRef,
-        protected dataService: ApiService
+        protected dataService: ApiService,
+        private applicationService: ApplicationService
     ) {
     }
 
     ngOnInit(): void {
-        this.loadItems();
-        this.loadApiItemsDetails()
-            .then((items) => {
-                this.loadingMain = false;
-                if (items) {
-                    items.forEach((item) => {
-                        const {id, name, uuid} = item;
-                        const selectedApiItem = this.selectedApiList.find((selectedApi) => {
-                            return selectedApi.uuid === uuid;
+        if (!this.vibeAppId) {
+            this.loadItems();
+            this.loadApiItemsDetails()
+                .then((items) => {
+                    this.loadingMain = false;
+                    if (items) {
+                        items.forEach((item) => {
+                            const {id, name, uuid} = item;
+                            const selectedApiItem = this.selectedApiList.find(selectedApi => selectedApi.uuid === uuid);
+                            if (selectedApiItem) {
+                                Object.assign(selectedApiItem, {id, name, uuid});
+                            }
                         });
-                        if (selectedApiItem) {
-                            Object.assign(selectedApiItem, {id, name, uuid});
-                        }
-                    });
-                }
-                this.cdr.detectChanges();
-            })
-            .catch((err) => {
-                console.log(err);
-                this.loadingMain = false;
-            });
-        setTimeout(() => {
+                    }
+                    this.cdr.detectChanges();
+                })
+                .catch((err) => {
+                    console.log(err);
+                    this.loadingMain = false;
+                });
+        }
+        this.greetingTimer = setTimeout(() => {
             this.workingStateVisible = false;
             this.cdr.detectChanges();
         }, 3000);
@@ -155,39 +161,36 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
     }
 
     submit(): void {
-        if (!this.prompt) {
+        if (!this.prompt.trim() || this.loadingMain) {
             return;
         }
+        clearTimeout(this.greetingTimer);
         this.errorMessage = '';
         this.loadingMain = true;
         this.workingStateStopped = false;
         this.workingState = 'thinking';
+        this.workingStateVisible = true;
         this.cdr.detectChanges();
 
-        const timer = setTimeout(() => {
-            this.workingStateVisible = true;
-            this.cdr.detectChanges();
-        }, 100);
-
-        const apiUuidList = this.selectedApiList.map((item) => {
-            return item.uuid;
-        });
-
-        this.dataService.editByAi(this.prompt, this.appData, apiUuidList)
+        const request$: Observable<{result: string} | {vibeRevision: string}> = this.vibeAppId
+            ? this.applicationService.editVibeApp(this.vibeAppId, this.prompt.trim())
+            : this.dataService.editByAi(this.prompt, this.appData, this.selectedApiList.map(item => item.uuid));
+        request$
             .pipe(takeUntil(this.destroyed$))
             .subscribe({
                 next: (res) => {
-                    this.resultJsonString = res.result || '';
+                    if ('vibeRevision' in res) {
+                        this.vibeRevision = res.vibeRevision;
+                    } else {
+                        this.resultJsonString = res.result || '';
+                    }
                     this.workingState = 'done';
                     this.cdr.detectChanges();
 
-                    setTimeout(() => {
-                        this.closeModal('submit');
-                    }, 2500);
+                    this.closeTimer = setTimeout(() => this.closeModal('submit'), this.vibeAppId ? 0 : 2500);
                 },
                 error: (err) => {
-                    clearTimeout(timer);
-                    this.errorMessage = this.localizeServerMessages(err.error || err.detail || $localize `Error.`);
+                    this.errorMessage = this.localizeServerMessages(err?.error || err?.detail || $localize `Error.`);
                     this.loadingMain = false;
                     this.workingStateStopped = true;
                     this.workingStateVisible = false;
@@ -211,6 +214,8 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        clearTimeout(this.greetingTimer);
+        clearTimeout(this.closeTimer);
         this.destroyed$.next();
         this.destroyed$.complete();
     }

@@ -37,7 +37,7 @@ export class AppComponent implements OnInit {
         private authService: AuthService
     ) {
         this.userSubject$ = this.authService.userSubject;
-        this.isSharedPageUrl = window.location.href.includes('/shared/') || window.location.href.includes('/embed/');
+        this.isSharedPageUrl = this.isApplicationView(window.location.pathname);
         router.events
             .subscribe((e) => {
                 if (e instanceof NavigationStart) {
@@ -45,13 +45,17 @@ export class AppComponent implements OnInit {
                 }
                 if (e instanceof NavigationEnd) {
                     // initFlowbite();
-                    this.isSharedPageUrl = e.url.includes('/shared/') || e.url.includes('/embed/');
+                    this.isSharedPageUrl = this.isApplicationView(e.urlAfterRedirects);
                     this.isPersonalPageUrl = e.url.includes('/apps/personal') || e.url.includes('/apis/personal');
                     this.navigationLoading = false;
                     this.isMobileMenuActive = false;
                 }
             });
         this.languagesList = ApplicationService.getLanguagesList();
+    }
+
+    private isApplicationView(url: string): boolean {
+        return /\/(?:shared|embed|apps\/view)\//.test(url.split(/[?#]/)[0]);
     }
 
     ngOnInit(): void {

@@ -66,11 +66,9 @@ export class ApplicationsListPersonalComponent extends ListAbstractComponent<App
         this.dataService.downloadItem(item.uuid)
             .pipe(takeUntil(this.destroyed$))
             .subscribe({
-                next: (res) => {
+                next: (archive) => {
                     this.loading = false;
-                    if (res.success) {
-                        window.open(`/static/export/${res.file_name}`, '_blank');
-                    }
+                    void ApplicationService.downloadFile(archive, `${item.uuid}.zip`);
                 },
                 error: (err) => {
                     // console.log(err);

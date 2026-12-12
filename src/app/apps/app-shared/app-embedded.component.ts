@@ -71,6 +71,8 @@ export class ApplicationEmbeddedComponent extends ApplicationSharedComponent imp
                     this.loading = false;
                     if (this.data.maintenance) {
                         this.maintenanceModalToggle();
+                    } else if (this.data.appType === 'vibe_coding') {
+                        this.initializeVibeView();
                     } else {
                         this.appInit();
                     }
