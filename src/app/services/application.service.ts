@@ -25,6 +25,8 @@ import { VkAppOptions } from "../apps/models/vk-app-options.interface";
 declare const vkBridge: any;
 
 export interface VibeApiOptions {
+    urlParts?: Record<number, string | number>;
+    headers?: Record<string, string>;
     body?: Record<string, unknown> | unknown[] | string;
     bodyRawFlatten?: Record<string, unknown>;
     queryParams?: Record<string, unknown>;
@@ -80,7 +82,9 @@ export class ApplicationService extends DataService<ApplicationItem> {
             const body = options.bodyRawFlatten !== undefined
                 ? {bodyRawFlatten: options.bodyRawFlatten}
                 : {body: options.body};
-            const payload = {...body, queryParams: options.queryParams, ...session};
+            const payload = {
+                ...body, urlParts: options.urlParts, headers: options.headers, queryParams: options.queryParams, ...session,
+            };
             const files = new FormData();
             let hasFiles = false;
             for (const [name, value] of Object.entries(options.files ?? {})) {
