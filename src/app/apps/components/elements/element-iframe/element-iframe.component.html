@@ -12,7 +12,7 @@
                                     [class.pointer-events-none]="isResizing()"
                                     [title]="iframeTitle()"
                                     class="block w-full bg-white"
-                                    sandbox="allow-scripts allow-forms"
+                                    sandbox="allow-scripts allow-forms allow-downloads"
                                     referrerpolicy="no-referrer" #iframeEl></iframe>
                         } @else {
                             <iframe [attr.srcdoc]="htmlContent() ? safeHtmlContent() : null"
