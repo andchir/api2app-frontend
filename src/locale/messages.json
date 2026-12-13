@@ -1,6 +1,8 @@
 {
     "locale": "en",
     "translations": {
+        "AssistantQueuePosition": "Your position in the queue is {$POSITION} of {$TOTAL}.",
+        "AssistantGenerationRunning": "Generating your application…",
         "AssistantInputTokenLimit": "The request contains {$TOKEN_COUNT} input tokens. The limit is {$TOKEN_LIMIT}. Shorten the request or contact an administrator.",
         "AssistantOutputTokenLimit": "The AI assistant reached the response token limit. Try splitting the task into smaller parts.",
         "VibeDownloadEmpty": "Generate the application with the AI assistant before downloading its files.",

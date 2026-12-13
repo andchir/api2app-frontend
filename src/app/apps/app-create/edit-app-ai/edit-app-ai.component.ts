@@ -19,6 +19,7 @@ import {NgxTippyModule} from 'ngx-tippy-wrapper';
 import {SharedModule} from '../../../shared.module';
 import {ApiItem} from '../../../apis/models/api-item.interface';
 import {ApiService} from '../../../services/api.service';
+import {PendingJob} from '../../../services/assistant-generation';
 import {ApplicationService} from '../../../services/application.service';
 import {ApplicationItem} from '../../models/application-item.interface';
 import {AiAssistantAnimationComponent} from "../a-assistant-animation/ai-assistant-animation.component";
@@ -50,6 +51,7 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
     resultJsonString: string = '';
     workingState: 'greetings'|'thinking'|'idea'|'working'|'done'|null = 'greetings';
     workingStateVisible = true;
+    pendingJob: PendingJob | null = null;
     searchInput$ = new Subject<string>();
     destroyed$: Subject<void> = new Subject();
     private greetingTimer: ReturnType<typeof setTimeout>;
@@ -171,13 +173,18 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
 
         const apiUuidList = this.selectedApiList.map(item => item.uuid);
+        const showProgress = (job: PendingJob) => {
+            this.pendingJob = job;
+            this.cdr.detectChanges();
+        };
         const request$: Observable<{result: string} | {vibeRevision: string}> = this.vibeAppId
-            ? this.applicationService.editVibeApp(this.vibeAppId, this.prompt.trim(), apiUuidList)
-            : this.dataService.editByAi(this.prompt, this.appData, apiUuidList);
+            ? this.applicationService.editVibeApp(this.vibeAppId, this.prompt.trim(), apiUuidList, showProgress)
+            : this.dataService.editByAi(this.prompt, this.appData, apiUuidList, showProgress);
         request$
             .pipe(takeUntil(this.destroyed$))
             .subscribe({
                 next: (res) => {
+                    this.pendingJob = null;
                     if ('vibeRevision' in res) {
                         this.vibeRevision = res.vibeRevision;
                     } else {
@@ -189,6 +196,7 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
                     this.closeTimer = setTimeout(() => this.closeModal('submit'), this.vibeAppId ? 0 : 2500);
                 },
                 error: (err) => {
+                    this.pendingJob = null;
                     this.errorMessage = err?.code === 'input_token_limit_exceeded'
                         ? $localize`:@@AssistantInputTokenLimit:The request contains ${err.input_tokens}:TOKEN_COUNT: input tokens. The limit is ${err.max_input_tokens}:TOKEN_LIMIT:. Shorten the request or contact an administrator.`
                         : this.localizeServerMessages(err?.error || err?.detail || $localize `Error.`);

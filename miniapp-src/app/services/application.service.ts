@@ -13,6 +13,7 @@ import {
     ApplicationShareData,
     ApplicationShareRequestParams
 } from '../apps/models/application-item.interface';
+import { PendingJob, requestGeneration } from './assistant-generation';
 import { DataService } from './data.service.abstract';
 import {
     AppBlock,
@@ -113,10 +114,13 @@ export class ApplicationService extends DataService<ApplicationItem> {
         }).pipe(catchError(this.handleError));
     }
 
-    editVibeApp(itemId: number, prompt: string, apiUuidList: string[]): Observable<{vibeRevision: string}> {
-        const url = `${BASE_URL}${this.locale}/api/v1/ai_assistant/vibe/${itemId}`;
-        return this.httpClient.post<{vibeRevision: string}>(
-            url, {prompt, apiUuidList}, this.httpOptions
+    editVibeApp(
+        itemId: number, prompt: string, apiUuidList: string[],
+        onPending?: (job: PendingJob) => void
+    ): Observable<{vibeRevision: string}> {
+        const baseUrl = `${BASE_URL}${this.locale}/api/v1/ai_assistant`;
+        return requestGeneration<{vibeRevision: string}>(
+            this.httpClient, baseUrl, `vibe/${itemId}`, {prompt, apiUuidList}, this.httpOptions, onPending
         ).pipe(catchError(this.handleError));
     }
 

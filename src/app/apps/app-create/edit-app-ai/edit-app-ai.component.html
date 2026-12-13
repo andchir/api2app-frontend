@@ -3,6 +3,16 @@
 <div class="fixed top-0 left-0 right-0 z-50 p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full justify-center items-center flex">
     <div class="relative p-4 w-full max-w-2xl max-h-full">
         <div class="relative bg-white rounded-lg shadow">
+            @if (pendingJob; as job) {
+                <div role="status" aria-live="polite" aria-atomic="true"
+                     class="relative z-10 rounded-t-lg bg-blue-50 px-4 py-3 text-sm font-medium text-blue-900 md:px-5">
+                    @if (job.status === 'queued') {
+                        <span i18n="@@AssistantQueuePosition">Your position in the queue is {{ job.queuePosition // i18n(ph="POSITION") }} of {{ job.queueSize // i18n(ph="TOTAL") }}.</span>
+                    } @else {
+                        <span i18n="@@AssistantGenerationRunning">Generating your application…</span>
+                    }
+                </div>
+            }
             <div [ngClass]="{'opacity-40 pointer-events-none': loadingMain}">
                 <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t">
                     <div>
@@ -132,7 +142,7 @@
                 <div i18n>Please wait...</div>
             </div -->
 
-            <app-ai-assistant-animation
+            <app-ai-assistant-animation *ngIf="pendingJob?.status !== 'queued'"
                 [visible]="workingStateVisible"
                 [state]="workingState"></app-ai-assistant-animation>
         </div>

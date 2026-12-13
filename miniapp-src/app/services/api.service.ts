@@ -5,6 +5,7 @@ import { BASE_URL } from '../../environments/environment';
 import { catchError, iif, Observable } from 'rxjs';
 import { SseClient } from 'ngx-sse-client';
 
+import { PendingJob, requestGeneration } from './assistant-generation';
 import { ApiItem } from '../apis/models/api-item.interface';
 import { RequestDataField } from '../apis/models/request-data-field.interface';
 import { DataService } from './data.service.abstract';
@@ -708,11 +709,13 @@ export class ApiService extends DataService<ApiItem> {
             );
     }
 
-    editByAi(prompt: string, appData: any, apiUuidList: string[]): Observable<{result: string}> {
-        const url = `${BASE_URL}${this.locale}/api/v1/ai_assistant/edit_by_ai`
-        return this.httpClient.post<{result: string}>(url, {prompt, appData, apiUuidList}, this.httpOptions)
-            .pipe(
-                catchError(this.handleError)
-            );
+    editByAi(
+        prompt: string, appData: any, apiUuidList: string[],
+        onPending?: (job: PendingJob) => void
+    ): Observable<{result: string}> {
+        const baseUrl = `${BASE_URL}${this.locale}/api/v1/ai_assistant`;
+        return requestGeneration<{result: string}>(
+            this.httpClient, baseUrl, 'edit_by_ai', {prompt, appData, apiUuidList}, this.httpOptions, onPending
+        ).pipe(catchError(this.handleError));
     }
 }

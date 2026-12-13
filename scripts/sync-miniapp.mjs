@@ -56,6 +56,7 @@ const COPY_DIRS = [
 // src contains services/files that do not exist in miniapp)
 const COPY_FILES = [
     'helpers/custom-title-strategy.ts',
+    'services/assistant-generation.ts',
     'services/messages.service.ts',
     'services/modal.service.ts',
     'services/user-balance.service.ts',

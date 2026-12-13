@@ -1,6 +1,8 @@
 {
     "locale": "de",
     "translations": {
+        "AssistantQueuePosition": "Ihr Platz in der Warteschlange ist {$POSITION} von {$TOTAL}.",
+        "AssistantGenerationRunning": "Ihre Anwendung wird erstellt…",
         "AssistantInputTokenLimit": "Die Anfrage enthält {$TOKEN_COUNT} Eingabetoken. Das Limit liegt bei {$TOKEN_LIMIT}. Kürze die Anfrage oder wende dich an einen Administrator.",
         "AssistantOutputTokenLimit": "Die KI-Antwort hat das Tokenlimit erreicht. Teile die Aufgabe in kleinere Schritte auf.",
         "VibeDownloadEmpty": "Erstelle die Anwendung mit dem KI-Assistenten, bevor du ihre Dateien herunterlädst.",
