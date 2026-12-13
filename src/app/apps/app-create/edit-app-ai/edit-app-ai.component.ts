@@ -48,9 +48,8 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
     selectedApi: ApiItem;
     items$: Observable<ApiItem[]>;
     resultJsonString: string = '';
-    workingState: 'greeting'|'thinking'|'idea'|'working'|'done' = 'greeting';
+    workingState: 'greetings'|'thinking'|'idea'|'working'|'done'|null = 'greetings';
     workingStateVisible = true;
-    workingStateStopped = false;
     searchInput$ = new Subject<string>();
     destroyed$: Subject<void> = new Subject();
     private greetingTimer: ReturnType<typeof setTimeout>;
@@ -167,7 +166,6 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
         clearTimeout(this.greetingTimer);
         this.errorMessage = '';
         this.loadingMain = true;
-        this.workingStateStopped = false;
         this.workingState = 'thinking';
         this.workingStateVisible = true;
         this.cdr.detectChanges();
@@ -195,7 +193,7 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
                         ? $localize`:@@AssistantInputTokenLimit:The request contains ${err.input_tokens}:TOKEN_COUNT: input tokens. The limit is ${err.max_input_tokens}:TOKEN_LIMIT:. Shorten the request or contact an administrator.`
                         : this.localizeServerMessages(err?.error || err?.detail || $localize `Error.`);
                     this.loadingMain = false;
-                    this.workingStateStopped = true;
+                    this.workingState = null;
                     this.workingStateVisible = false;
                     this.cdr.detectChanges();
                 }

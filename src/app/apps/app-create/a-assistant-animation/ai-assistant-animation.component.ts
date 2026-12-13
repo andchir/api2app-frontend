@@ -111,15 +111,13 @@ export class AiAssistantAnimationComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
     }
 
-    @Input() set state(value: string) {
-        if (value && this.states[value as keyof typeof this.states]) {
-            this.stateSetByInput = true;
-            this.changeState(value as keyof typeof this.states);
+    @Input() set state(value: keyof typeof this.states | null) {
+        this.stateSetByInput = true;
+        if (value === null) {
+            this.stop();
+        } else {
+            this.changeState(value);
         }
-    }
-
-    @Input() set stopped(v: boolean) {
-        if (v) this.stop();
     }
 
     constructor(protected cdr: ChangeDetectorRef) {}
