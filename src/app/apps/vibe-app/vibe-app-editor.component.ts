@@ -141,6 +141,7 @@ export class VibeAppEditorComponent implements AfterViewInit {
         if (!this.data.id) {
             return;
         }
+        this.message = '';
         this.modalService.showDynamicComponent(this.modalSlot, EditAppAiComponent, {
             vibeAppId: this.data.id,
             selectedApiList: [...(this.data.vibeApis ?? [])],
@@ -150,7 +151,7 @@ export class VibeAppEditorComponent implements AfterViewInit {
                 if (reason === 'submit') {
                     this.data.vibeRevision = this.modalService.content.vibeRevision;
                     this.data.vibeApis = this.modalService.content.selectedApiList;
-                    this.cdr.markForCheck();
+                    this.showMessage($localize`:@@VibeAppSaved:Application saved.`, 'success');
                 }
             });
     }
