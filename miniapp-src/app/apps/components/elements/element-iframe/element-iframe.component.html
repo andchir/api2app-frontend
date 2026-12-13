@@ -6,13 +6,13 @@
             <div class="mx-auto" [ngStyle]="{'width': iframeWidth() + '%'}">
                 <div class="w-full flex items-stretch">
                     <div class="iframe-wrapper w-full">
-                        @if (isolatedDocument() !== undefined) {
-                            <iframe [srcdoc]="isolatedDocument() ?? ''"
+                        @if (isolatedUrl() !== undefined) {
+                            <iframe [attr.src]="isolatedUrl()"
                                     [style.height]="heightCurrent()"
                                     [class.pointer-events-none]="isResizing()"
                                     [title]="iframeTitle()"
                                     class="block w-full bg-white"
-                                    sandbox="allow-scripts"
+                                    sandbox="allow-scripts allow-forms"
                                     referrerpolicy="no-referrer" #iframeEl></iframe>
                         } @else {
                             <iframe [attr.srcdoc]="htmlContent() ? safeHtmlContent() : null"

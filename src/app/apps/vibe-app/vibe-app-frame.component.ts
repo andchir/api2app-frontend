@@ -1,7 +1,7 @@
 import { NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, HostListener, Input, OnChanges, OnDestroy, SimpleChanges, viewChild } from '@angular/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { finalize, Subscription } from 'rxjs';
 
 import { ApiService } from '../../services/api.service';
@@ -13,10 +13,10 @@ import { ElementIframeComponent } from '../components/elements/element-iframe/el
     imports: [NgIf, ElementIframeComponent],
     host: { class: 'relative block w-full' },
     template: `
-        <app-element-iframe [isolatedDocument]="document" [iframeTitle]="name" [height]="height"
+        <app-element-iframe [isolatedUrl]="documentUrl" [iframeTitle]="name" [height]="height"
                             [useResizer]="editor" [useRefreshButton]="editor" [border]="editor"
                             (refreshContent)="reload()"></app-element-iframe>
-        <div *ngIf="!document" class="pointer-events-none absolute inset-x-0 top-0 grid place-items-center px-6 text-center text-sm text-slate-500"
+        <div *ngIf="!documentUrl" class="pointer-events-none absolute inset-x-0 top-0 grid place-items-center px-6 text-center text-sm text-slate-500"
              [style.height]="placeholderHeight">
             <p *ngIf="loading" role="status" i18n="@@VibeLoadingPreview">Loading preview…</p>
             <p *ngIf="!loading && !failed" i18n="@@VibeEmptyPreview">Ask the AI assistant to build your application.</p>
@@ -33,7 +33,7 @@ export class VibeAppFrameComponent implements OnChanges, OnDestroy {
     @Input() vkLaunchParams?: string;
     @Input() editor = false;
     @Input() height: number | string = '100dvh';
-    document: SafeHtml | null = null;
+    documentUrl: SafeResourceUrl | null = null;
     loading = false;
     failed = false;
     private readonly iframe = viewChild(ElementIframeComponent);
@@ -52,9 +52,6 @@ export class VibeAppFrameComponent implements OnChanges, OnDestroy {
     }
 
     ngOnChanges(changes: SimpleChanges): void {
-        if (changes['itemId']) {
-            this.document = null;
-        }
         if (changes['itemId'] || changes['revision']) {
             this.reload();
         }
@@ -65,16 +62,21 @@ export class VibeAppFrameComponent implements OnChanges, OnDestroy {
         this.apiRequests.unsubscribe();
         this.apiRequests = new Subscription();
         this.bridgeToken = undefined;
+        this.documentUrl = null;
         this.failed = false;
         this.loading = !!this.itemId;
         if (!this.itemId) {
             return;
         }
-        this.request = this.applicationService.getVibePreview(this.itemId).subscribe({
-            next: ({html, bridgeToken}) => {
-                // Generated markup is used exclusively as srcdoc of the opaque-origin sandbox above.
-                this.bridgeToken = bridgeToken;
-                this.document = html === null ? null : this.sanitizer.bypassSecurityTrustHtml(html);
+        const itemId = this.itemId;
+        this.request = this.applicationService.getVibePreview(itemId).subscribe({
+            next: ({bridgeToken}) => {
+                if (bridgeToken) {
+                    this.bridgeToken = bridgeToken;
+                    this.documentUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+                        this.applicationService.getVibeDocumentUrl(itemId, bridgeToken),
+                    );
+                }
                 this.loading = false;
                 this.cdr.markForCheck();
             },

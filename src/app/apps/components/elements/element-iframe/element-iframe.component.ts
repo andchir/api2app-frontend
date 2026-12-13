@@ -31,7 +31,7 @@ export class ElementIframeComponent implements OnDestroy {
     readonly pageUrl = input('');
     readonly htmlContent = input('');
     // undefined selects the regular iframe, while null renders an empty isolated iframe.
-    readonly isolatedDocument = input<SafeHtml | null | undefined>(undefined);
+    readonly isolatedUrl = input<SafeResourceUrl | null | undefined>(undefined);
     readonly iframeTitle = input('');
     readonly height = input<number | string>(600);
     readonly useResizer = input(false);

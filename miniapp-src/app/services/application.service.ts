@@ -64,10 +64,14 @@ export class ApplicationService extends DataService<ApplicationItem> {
         ).pipe(catchError(this.handleError));
     }
 
-    getVibePreview(itemId: number): Observable<{html: string | null; bridgeToken?: string}> {
-        return this.httpClient.get<{html: string | null; bridgeToken?: string}>(
-            `${this.requestUrl}/${itemId}/vibe_preview`, this.httpOptions
+    getVibePreview(itemId: number): Observable<{bridgeToken: string | null}> {
+        return this.httpClient.get<{bridgeToken: string | null}>(
+            `${this.requestUrl}/${itemId}/vibe_preview`, {...this.httpOptions, withCredentials: true}
         ).pipe(catchError(this.handleError));
+    }
+
+    getVibeDocumentUrl(itemId: number, bridgeToken: string): string {
+        return `${this.requestUrl}/${itemId}/vibe_document?frame=${encodeURIComponent(bridgeToken)}`;
     }
 
     callVibeApi(itemId: number, uuid: string, options: VibeApiOptions,
