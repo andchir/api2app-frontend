@@ -58,7 +58,7 @@ export class AuthService {
         return this.httpClient.post<{access: string, refresh: string}>(`${this.requestUrl}jwt/create/`, {
             username,
             password
-        }, this.httpOptions);
+        }, {...this.httpOptions, withCredentials: true});
     }
 
     register(username: string, email: string, password: string): Observable<any> {
@@ -114,13 +114,13 @@ export class AuthService {
 
     userGetToken(): Observable<{access: string, refresh: string}> {
         return this.httpClient.post<{access: string, refresh: string}>(`${BASE_URL}${this.locale}/auth_session`, {}, {
-            headers: this.getHeaders()
+            headers: this.getHeaders(), withCredentials: true
         });
     }
 
     userSessionDelete(): Observable<any> {
         return this.httpClient.delete<{access: string, refresh: string}>(`${BASE_URL}${this.locale}/_allauth/browser/v1/auth/session`, {
-            headers: this.getHeaders()
+            headers: this.getHeaders(), withCredentials: true
         });
     }
 
@@ -133,7 +133,7 @@ export class AuthService {
     refreshToken(token: string): Observable<{access: string}> {
         return this.httpClient.post<{access: string}>(`${this.requestUrl}jwt/refresh/`, {
             refresh: token
-        }, this.httpOptions);
+        }, {...this.httpOptions, withCredentials: true});
     }
 
     saveNextRoute(route: string): void {

@@ -21,6 +21,7 @@ import { PaginationComponent } from './shared/pagination/pagination.component';
 
 import { ToHtmlPipe } from './shared/pipes/to-html.pipe';
 import { FilterBlockPipe } from './shared/pipes/filter-block';
+import { PublicAppLinkDirective } from './shared/directives/public-app-link.directive';
 import { CarouselComponent } from './shared/carousel/carousel.component';
 
 export function markedOptionsFactory(): MarkedOptions {
@@ -48,6 +49,7 @@ export function markedOptionsFactory(): MarkedOptions {
 
 @NgModule({
     imports: [
+        PublicAppLinkDirective,
         CommonModule,
         FormsModule,
         RouterModule,
@@ -77,6 +79,7 @@ export function markedOptionsFactory(): MarkedOptions {
         CarouselComponent
     ],
     exports: [
+        PublicAppLinkDirective,
         AlertComponent,
         ConfirmComponent,
         DrawerComponent,

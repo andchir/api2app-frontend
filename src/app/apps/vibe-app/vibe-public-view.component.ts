@@ -37,6 +37,16 @@ export class VibePublicViewComponent implements OnInit {
         const app = this.app();
         if (!app.vibeRevision) return;
         const backend = new URL(BASE_URL || '/', document.baseURI);
+        const embedded = this.route.snapshot.data['embedded'] === true;
+        const identifier = app.slug || (embedded ? this.identifier() : app.uuid);
+        const path = `${this.locale}/apps/${embedded ? 'embed' : 'shared'}/${encodeURIComponent(identifier)}`;
+        const url = new URL(path, backend);
+        url.search = window.location.search;
+        url.hash = window.location.hash;
+        if (!app.adultsOnly && !app.vkAppId) {
+            this.openDirect(url);
+            return;
+        }
         const launchUrl = new URL(`${this.locale}/api/v1/applications/${app.id}/vibe_launch`, backend);
         let sessionId: string | undefined;
         try {
@@ -48,22 +58,22 @@ export class VibePublicViewComponent implements OnInit {
             sessionId, vkLaunchParams: this.vkLaunchParams(), adultConfirmed: !!app.adultsOnly,
         }, this.applicationService.httpOptions).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: ({grant}) => {
-                const embedded = this.route.snapshot.data['embedded'] === true;
-                const identifier = app.slug || (embedded ? this.identifier() : app.uuid);
-                const path = `${this.locale}/apps/${embedded ? 'embed' : 'shared'}/${encodeURIComponent(identifier)}`;
-                const url = new URL(path, backend);
-                url.search = window.location.search;
-                url.hash = window.location.hash;
                 if (grant) {
                     this.openWithGrant(url, grant);
-                } else if (url.href === window.location.href) {
-                    window.location.reload();
                 } else {
-                    window.location.replace(url.href);
+                    this.openDirect(url);
                 }
             },
             error: () => this.failed.set(true),
         });
+    }
+
+    private openDirect(url: URL): void {
+        if (url.href === window.location.href) {
+            window.location.reload();
+        } else {
+            window.location.replace(url.href);
+        }
     }
 
     private openWithGrant(url: URL, grant: string): void {
