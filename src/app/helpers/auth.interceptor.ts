@@ -96,7 +96,7 @@ export class AuthInterceptor implements HttpInterceptor {
                     this.isRefreshing = false;
 
                     if (publicRequestUrls.includes(request.url)
-                        || /\/applications\/\d+\/(vibe_preview|vibe_api\/[\da-f-]{36})$/i.test(request.url)) {
+                        || /\/applications\/\d+\/(vibe_preview|vibe_launch|vibe_api\/[\da-f-]{36})$/i.test(request.url)) {
                         return next.handle(this.removeTokenHeader(request));
                     } else {
                         this.tokenStorageService.signOut();

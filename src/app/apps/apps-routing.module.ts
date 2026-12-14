@@ -58,7 +58,8 @@ const routes: Routes = [
     },
     {
         path: 'embed/:uuid',
-        component: ApplicationEmbeddedComponent
+        component: ApplicationEmbeddedComponent,
+        data: { embedded: true }
     },
     {
         path: '**',

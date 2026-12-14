@@ -207,8 +207,10 @@ const TRANSFORMS = {
             desc: 'layout: omit the hosted Vibe Coding iframe from the static mini app',
             from: `@if (data.appType === 'vibe_coding') {
     <main class="relative h-dvh w-full">
-        <app-vibe-frame *ngIf="vibeReady" [itemId]="data.id" [appUuid]="data.uuid" [name]="data.name"
-                        [revision]="data.vibeRevision" [vkLaunchParams]="vkAppOptions.appLaunchParamsJson"></app-vibe-frame>
+        <app-vibe-public-view *ngIf="vibeReady && isShared" [app]="data" [identifier]="itemUuid"
+                              [vkLaunchParams]="vkAppOptions.appLaunchParamsJson"></app-vibe-public-view>
+        <app-vibe-frame *ngIf="vibeReady && !isShared" [itemId]="data.id" [appUuid]="data.uuid" [name]="data.name"
+                        [revision]="data.vibeRevision"></app-vibe-frame>
     </main>
 } @else {
 `,

@@ -37,6 +37,7 @@ import { RatingElementComponent } from './components/elements/rating-element/rat
 import { InputSliderElementComponent } from './components/elements/input-slider-element/input-slider-element.component';
 import { InputTagsElementComponent } from './components/elements/input-tags-element/input-tags-element.component';
 import { ButtonElementComponent } from './components/elements/button-element/button-element.component';
+import { VibePublicViewComponent } from './vibe-app/vibe-public-view.component';
 import { VibeAppEditorComponent } from './vibe-app/vibe-app-editor.component';
 import { VibeAppFrameComponent } from './vibe-app/vibe-app-frame.component';
 import { AppEditorToolbarComponent } from './components/app-editor-toolbar.component';
@@ -80,6 +81,7 @@ import { AppViewBackComponent } from './components/app-view-back.component';
         ButtonElementComponent,
         VibeAppEditorComponent,
         VibeAppFrameComponent,
+        VibePublicViewComponent,
         AppEditorToolbarComponent,
         AppEditorSettingsComponent,
         AppViewBackComponent,
