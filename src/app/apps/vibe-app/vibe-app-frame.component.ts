@@ -40,6 +40,7 @@ export class VibeAppFrameComponent implements OnChanges, OnDestroy {
     private request?: Subscription;
     private apiRequests = new Subscription();
     private bridgeToken?: string;
+    private documentOrigin?: string;
 
     constructor(
         private applicationService: ApplicationService,
@@ -62,6 +63,7 @@ export class VibeAppFrameComponent implements OnChanges, OnDestroy {
         this.apiRequests.unsubscribe();
         this.apiRequests = new Subscription();
         this.bridgeToken = undefined;
+        this.documentOrigin = undefined;
         this.documentUrl = null;
         this.failed = false;
         this.loading = !!this.itemId;
@@ -72,10 +74,10 @@ export class VibeAppFrameComponent implements OnChanges, OnDestroy {
         this.request = this.applicationService.getVibePreview(itemId).subscribe({
             next: ({bridgeToken}) => {
                 if (bridgeToken) {
+                    const url = new URL(this.applicationService.getVibeDocumentUrl(itemId, bridgeToken), document.baseURI);
                     this.bridgeToken = bridgeToken;
-                    this.documentUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
-                        this.applicationService.getVibeDocumentUrl(itemId, bridgeToken),
-                    );
+                    this.documentOrigin = url.origin;
+                    this.documentUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url.href);
                 }
                 this.loading = false;
                 this.cdr.markForCheck();
@@ -90,7 +92,7 @@ export class VibeAppFrameComponent implements OnChanges, OnDestroy {
 
     @HostListener('window:message', ['$event'])
     onApiRequest(event: MessageEvent): void {
-        if (!this.itemId || !this.bridgeToken || event.origin !== 'null'
+        if (!this.itemId || !this.bridgeToken || event.origin !== this.documentOrigin
             || event.source !== this.iframe()?.iframeEl()?.nativeElement.contentWindow) {
             return;
         }
