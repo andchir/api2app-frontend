@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+  <desc>Design a minimal white weather dashboard with a large 24°, blue outline weather icon and a fine blue temperature curve over four hourly labels.</desc>
+  <rect width="240" height="120" fill="#fff"/>
+  <g font-family="Arial,sans-serif">
+    <text x="17" y="58" font-size="54" letter-spacing="-3" fill="#14223c">24°</text>
+    <g fill="white" stroke="#2464ee" stroke-width="2.6" stroke-linecap="round">
+      <circle cx="185" cy="33" r="13"/>
+      <path d="M185 12v4m15 2-3 3m9 12h-4m-2 15-3-3m-27-27 3 3"/>
+      <path d="M152 58a10 10 0 0 1-1-20 15 15 0 0 1 29 4 8 8 0 0 1 0 16Z"/>
+    </g>
+    <path d="M20 88H220M20 73H220" stroke="#e2e8f0"/>
+    <path d="M20 89C53 89 60 74 87 76S124 91 153 81 192 66 220 70" fill="none" stroke="#2464ee" stroke-width="2.4"/>
+    <circle cx="87" cy="76" r="4" fill="white" stroke="#2464ee" stroke-width="2"/>
+    <g font-size="11" fill="#52627a" text-anchor="middle">
+      <text x="24" y="108">09</text><text x="87" y="108">12</text>
+      <text x="153" y="108">15</text><text x="216" y="108">18</text>
+    </g>
+  </g>
+</svg>

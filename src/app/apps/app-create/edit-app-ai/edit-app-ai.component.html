@@ -43,6 +43,40 @@
                     </button>
                 </div>
                 <div class="p-4 md:p-5">
+                    @if (showStyles) {
+                        <fieldset class="mb-4" [disabled]="loadingMain">
+                            <legend class="mb-2 text-sm font-medium text-gray-900" i18n="@@VibeAppStyle">Application style</legend>
+                            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+                                @for (style of styles; track style.id) {
+                                    <button type="button" [attr.aria-pressed]="selectedStyle === style.id"
+                                            (click)="selectedStyle = style.id"
+                                            class="relative overflow-hidden rounded-lg border text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                                            [ngClass]="selectedStyle === style.id
+                                                ? 'border-blue-600 bg-blue-50 text-blue-800 ring-1 ring-blue-600'
+                                                : 'border-gray-200 text-gray-800 hover:border-blue-400'">
+                                        <img [src]="'assets/img/vibe-styles/' + style.id + '.svg'" alt=""
+                                             width="240" height="120" class="block w-full">
+                                        <span class="block px-1 py-1.5">{{ style.name }}</span>
+                                        @if (selectedStyle === style.id) {
+                                            <i aria-hidden="true" class="bi bi-check-lg absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-blue-700 text-white ring-2 ring-white"></i>
+                                        }
+                                    </button>
+                                }
+                            </div>
+                        </fieldset>
+                    }
+                    @if (initialPrompt) {
+                        <details class="group mb-4 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900">
+                            <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2 font-medium hover:text-blue-700 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
+                                <span i18n="@@AssistantInitialPrompt">Original prompt</span>
+                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                     class="shrink-0 text-gray-500 transition-transform duration-200 group-hover:text-blue-700 group-open:rotate-180 motion-reduce:transition-none">
+                                    <path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </summary>
+                            <div class="max-h-48 overflow-y-auto whitespace-pre-wrap break-words px-3 pb-3">{{ initialPrompt }}</div>
+                        </details>
+                    }
 
                     <div class="mb-4">
                         <ng-select class="ng-select-custom"
@@ -89,7 +123,7 @@
 
                     <div>
                         <label for="import-curl-string-field" class="inline-block mb-2 text-sm font-medium text-gray-900" i18n="@@EditAppAiApplicationDescription">Application description</label>
-                        <textarea id="import-curl-string-field" rows="7" class="block mb-2 p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500"
+                        <textarea id="import-curl-string-field" [rows]="showStyles ? 4 : 7" class="block mb-2 p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500"
                                   [attr.maxlength]="vibeAppId ? 8000 : null"
                                   [disabled]="loading || loadingMain"
                                   [(ngModel)]="prompt"></textarea>

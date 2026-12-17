@@ -144,11 +144,16 @@ export class VibeAppEditorComponent implements AfterViewInit {
         this.message = '';
         this.modalService.showDynamicComponent(this.modalSlot, EditAppAiComponent, {
             vibeAppId: this.data.id,
+            vibeRevision: this.data.vibeRevision,
+            initialPrompt: this.data.initialPrompt,
             selectedApiList: [...(this.data.vibeApis ?? [])],
         })
             .pipe(take(1), takeUntilDestroyed(this.destroyRef))
             .subscribe(reason => {
                 if (reason === 'submit') {
+                    if (!this.data.vibeRevision) {
+                        this.data.initialPrompt = this.modalService.content.prompt.trim();
+                    }
                     this.data.vibeRevision = this.modalService.content.vibeRevision;
                     this.data.vibeApis = this.modalService.content.selectedApiList;
                     this.showMessage($localize`:@@VibeAppSaved:Application saved.`, 'success');

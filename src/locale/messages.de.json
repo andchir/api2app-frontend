@@ -1,6 +1,14 @@
 {
     "locale": "de",
     "translations": {
+        "VibeAppStyle": "App-Stil",
+        "AssistantInitialPrompt": "Ursprünglicher Prompt",
+        "VibeStyleMinimal": "Minimalismus",
+        "VibeStyleNeon": "Neon",
+        "VibeStyleGlass": "Milchglas",
+        "VibeStylePastel": "Pastell",
+        "VibeStyleBrutalism": "Neobrutalismus",
+        "VibeStyleEditorial": "Magazinstil",
         "AssistantQueuePosition": "Ihr Platz in der Warteschlange ist {$POSITION} von {$TOTAL}.",
         "AssistantGenerationRunning": "Ihre Anwendung wird erstellt…",
         "AssistantInputTokenLimit": "Die Anfrage enthält {$TOKEN_COUNT} Eingabetoken. Das Limit liegt bei {$TOKEN_LIMIT}. Kürze die Anfrage oder wende dich an einen Administrator.",

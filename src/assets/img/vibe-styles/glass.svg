@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+  <desc>Design a translucent weather panel over a flowing periwinkle, sky and rose gradient. Show indigo 24°, a luminous glass cloud and four glossy forecast pills.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2="1">
+      <stop stop-color="#7297ff"/><stop offset=".45" stop-color="#aeeaff"/><stop offset=".72" stop-color="#a38afb"/><stop offset="1" stop-color="#fa9dde"/>
+    </linearGradient>
+    <radialGradient id="rose"><stop stop-color="#ffa9e7"/><stop offset="1" stop-color="#ffabf1" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ice" x2=".5" y2="1">
+      <stop stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="white" stop-opacity=".23"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="120" fill="url(#sky)"/>
+  <ellipse cx="176" cy="16" rx="97" ry="83" fill="url(#rose)"/>
+  <g fill="url(#ice)" stroke="white" stroke-opacity=".8">
+    <rect x="13" y="10" width="214" height="100" rx="17"/>
+    <circle cx="180" cy="41" r="18" fill="#ffb765"/>
+    <path d="M147 69a11 11 0 0 1-1-22 16 16 0 0 1 31 4 9 9 0 0 1 0 18Z" fill="#fff" fill-opacity=".85"/>
+    <rect x="26" y="79" width="41" height="21" rx="10"/>
+    <rect x="75" y="79" width="41" height="21" rx="10" fill="#6345ce"/>
+    <rect x="124" y="79" width="41" height="21" rx="10"/>
+    <rect x="173" y="79" width="41" height="21" rx="10"/>
+  </g>
+  <g font-family="Arial,sans-serif" fill="#292361" font-weight="bold">
+    <text x="30" y="64" font-size="50" letter-spacing="-3">24°</text>
+    <g font-size="12" text-anchor="middle">
+      <text x="46" y="94">09</text><text x="95" y="94" fill="white">12</text>
+      <text x="144" y="94">15</text><text x="193" y="94">18</text>
+    </g>
+  </g>
+</svg>

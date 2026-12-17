@@ -41,6 +41,16 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
     loadingMain: boolean = false;
     errorMessage: string = '';
     prompt: string = '';
+    initialPrompt?: string;
+    readonly styles = [
+        {id: 'minimal', name: $localize`:@@VibeStyleMinimal:Minimalism`},
+        {id: 'neon', name: $localize`:@@VibeStyleNeon:Neon`},
+        {id: 'glass', name: $localize`:@@VibeStyleGlass:Frosted glass`},
+        {id: 'pastel', name: $localize`:@@VibeStylePastel:Pastel`},
+        {id: 'brutalism', name: $localize`:@@VibeStyleBrutalism:Neo-brutalism`},
+        {id: 'editorial', name: $localize`:@@VibeStyleEditorial:Editorial`},
+    ];
+    selectedStyle = this.styles[0].id;
     selectedUuid: string | null = null;
     appData: ApplicationItem;
     vibeAppId: number | null = null;
@@ -56,6 +66,10 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
     destroyed$: Subject<void> = new Subject();
     private greetingTimer: ReturnType<typeof setTimeout>;
     private closeTimer: ReturnType<typeof setTimeout>;
+
+    get showStyles(): boolean {
+        return !!this.vibeAppId && !this.vibeRevision;
+    }
 
     constructor(
         protected cdr: ChangeDetectorRef,
@@ -178,7 +192,9 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
             this.cdr.detectChanges();
         };
         const request$: Observable<{result: string} | {vibeRevision: string}> = this.vibeAppId
-            ? this.applicationService.editVibeApp(this.vibeAppId, this.prompt.trim(), apiUuidList, showProgress)
+            ? this.applicationService.editVibeApp(
+                this.vibeAppId, this.prompt.trim(), apiUuidList, showProgress, this.showStyles ? this.selectedStyle : undefined
+            )
             : this.dataService.editByAi(this.prompt, this.appData, apiUuidList, showProgress);
         request$
             .pipe(takeUntil(this.destroyed$))

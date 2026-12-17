@@ -1,6 +1,14 @@
 {
     "locale": "en",
     "translations": {
+        "VibeAppStyle": "Application style",
+        "AssistantInitialPrompt": "Original prompt",
+        "VibeStyleMinimal": "Minimalism",
+        "VibeStyleNeon": "Neon",
+        "VibeStyleGlass": "Frosted glass",
+        "VibeStylePastel": "Pastel",
+        "VibeStyleBrutalism": "Neo-brutalism",
+        "VibeStyleEditorial": "Editorial",
         "AssistantQueuePosition": "Your position in the queue is {$POSITION} of {$TOTAL}.",
         "AssistantGenerationRunning": "Generating your application…",
         "AssistantInputTokenLimit": "The request contains {$TOKEN_COUNT} input tokens. The limit is {$TOKEN_LIMIT}. Shorten the request or contact an administrator.",

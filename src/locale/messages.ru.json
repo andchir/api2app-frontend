@@ -1,6 +1,14 @@
 {
     "locale": "ru",
     "translations": {
+        "VibeAppStyle": "Стиль приложения",
+        "AssistantInitialPrompt": "Первый промпт",
+        "VibeStyleMinimal": "Минимализм",
+        "VibeStyleNeon": "Неон",
+        "VibeStyleGlass": "Матовое стекло",
+        "VibeStylePastel": "Пастель",
+        "VibeStyleBrutalism": "Необрутализм",
+        "VibeStyleEditorial": "Журнальный",
         "AssistantQueuePosition": "Ваше место в очереди — {$POSITION} из {$TOTAL}.",
         "AssistantGenerationRunning": "Идёт генерация приложения…",
         "AssistantInputTokenLimit": "В запросе {$TOKEN_COUNT} входящих токенов. Лимит — {$TOKEN_LIMIT}. Сократите запрос или обратитесь к администратору.",

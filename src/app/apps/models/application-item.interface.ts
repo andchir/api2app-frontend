@@ -35,6 +35,7 @@ export interface ApplicationItem {
     viewCount?: number;
     slug?: string | null;
     appType?: 'no_code' | 'vibe_coding';
+    initialPrompt?: string;
     vibeRevision?: string | null;
     vibeIframeHeight?: number;
     vibeApis?: {uuid: string; name: string | null}[];

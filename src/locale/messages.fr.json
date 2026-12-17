@@ -1,6 +1,14 @@
 {
     "locale": "fr",
     "translations": {
+        "VibeAppStyle": "Style de l’application",
+        "AssistantInitialPrompt": "Demande initiale",
+        "VibeStyleMinimal": "Minimalisme",
+        "VibeStyleNeon": "Néon",
+        "VibeStyleGlass": "Verre dépoli",
+        "VibeStylePastel": "Pastel",
+        "VibeStyleBrutalism": "Néobrutalisme",
+        "VibeStyleEditorial": "Éditorial",
         "AssistantQueuePosition": "Vous êtes en position {$POSITION} sur {$TOTAL} dans la file d’attente.",
         "AssistantGenerationRunning": "Votre application est en cours de génération…",
         "AssistantInputTokenLimit": "La requête contient {$TOKEN_COUNT} jetons d’entrée. La limite est de {$TOKEN_LIMIT}. Raccourcissez la requête ou contactez un administrateur.",

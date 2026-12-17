@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+  <desc>Design a cream print magazine weather forecast with oversized black serif 24°, a vermilion sun over engraved hills, black hairline rules and compact hourly labels.</desc>
+  <defs>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0V4" stroke="#1b1916" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="240" height="120" fill="#faf2df"/>
+  <path d="M14 11H226M14 111H226" stroke="#201d19" stroke-width="2.2"/>
+  <path d="M14 82H226M123 11V82" stroke="#201d19"/>
+  <text x="15" y="70" font-family="Georgia,serif" font-size="71" letter-spacing="-4" fill="#201d19">24°</text>
+  <circle cx="177" cy="44" r="24" fill="#df4228"/>
+  <path d="M132 62q17-17 42-7t52-1v21h-94Z" fill="#faf2df"/>
+  <path d="M132 62q17-17 42-7t52-1v21h-94Z" fill="url(#hatch)"/>
+  <path d="M132 73q26-3 49-14t45 2v14h-94Z" fill="#201d19"/>
+  <g font-family="Arial,sans-serif" font-size="13" letter-spacing="2" font-weight="bold" fill="#201d19">
+    <text x="15" y="101">09</text><text x="77" y="101" fill="#c63721">12</text>
+    <text x="142" y="101">15</text><text x="208" y="101">18</text>
+  </g>
+</svg>

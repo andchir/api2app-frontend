@@ -116,11 +116,11 @@ export class ApplicationService extends DataService<ApplicationItem> {
 
     editVibeApp(
         itemId: number, prompt: string, apiUuidList: string[],
-        onPending?: (job: PendingJob) => void
+        onPending?: (job: PendingJob) => void, style?: string
     ): Observable<{vibeRevision: string}> {
         const baseUrl = `${BASE_URL}${this.locale}/api/v1/ai_assistant`;
         return requestGeneration<{vibeRevision: string}>(
-            this.httpClient, baseUrl, `vibe/${itemId}`, {prompt, apiUuidList}, this.httpOptions, onPending
+            this.httpClient, baseUrl, `vibe/${itemId}`, {prompt, apiUuidList, style}, this.httpOptions, onPending
         ).pipe(catchError(this.handleError));
     }
 

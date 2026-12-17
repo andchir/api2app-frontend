@@ -1,6 +1,14 @@
 {
     "locale": "uk",
     "translations": {
+        "VibeAppStyle": "Стиль застосунку",
+        "AssistantInitialPrompt": "Перший промпт",
+        "VibeStyleMinimal": "Мінімалізм",
+        "VibeStyleNeon": "Неон",
+        "VibeStyleGlass": "Матове скло",
+        "VibeStylePastel": "Пастель",
+        "VibeStyleBrutalism": "Необруталізм",
+        "VibeStyleEditorial": "Журнальний",
         "AssistantQueuePosition": "Ваше місце в черзі — {$POSITION} із {$TOTAL}.",
         "AssistantGenerationRunning": "Триває генерація застосунку…",
         "AssistantInputTokenLimit": "Запит містить {$TOKEN_COUNT} вхідних токенів. Ліміт — {$TOKEN_LIMIT}. Скоротіть запит або зверніться до адміністратора.",

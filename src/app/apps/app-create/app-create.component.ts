@@ -60,7 +60,6 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
     selectedItemOptionsFields: AppBlockElement[] = [];
     copiedElements: AppBlockElement[] = [];
     selectedElementsList: string[] = [];
-    aiAssistantPrompt: string = '';
 
     subs = new Subscription();
 
@@ -622,10 +621,11 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
 
     editItemAI(): void {
         this.createAppOptions();
+        const {initialPrompt, ...appData} = this.data;
         const initialData = {
-            appData: JSON.parse(JSON.stringify(this.data)),
+            appData: JSON.parse(JSON.stringify(appData)),
             selectedApiList: [],
-            prompt: this.aiAssistantPrompt
+            initialPrompt
         };
         this.apiUuidsList.input.forEach((uuid) => {
             if (!initialData.selectedApiList.find(item => item.uuid === uuid)) {
@@ -642,7 +642,6 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
             .subscribe({
                 next: (reason) => {
                     if (reason === 'submit') {
-                        this.aiAssistantPrompt = this.modalService.content.prompt;
                         const resultJsonString = this.modalService.content.resultJsonString;
                         let newAppData: ApplicationItem = null;
                         try {
@@ -653,7 +652,7 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
                         if (!newAppData) {
                             return;
                         }
-                        if (!newAppData.blocks) {
+                        if (!Array.isArray(newAppData.blocks)) {
                             return;
                         }
                         this.fillAppDataDefaults(newAppData);
@@ -664,7 +663,10 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
                         const shared = this.data.shared;
                         const hidden = this.data.hidden;
                         const {appType, vibeRevision} = this.data;
-                        Object.assign(this.data, newAppData, {id: appId, uuid: appUuid, uuid_embed, image, shared, hidden, appType, vibeRevision});
+                        Object.assign(this.data, newAppData, {
+                            id: appId, uuid: appUuid, uuid_embed, image, shared, hidden, appType, vibeRevision,
+                            initialPrompt: appId ? initialPrompt : initialPrompt || this.modalService.content.prompt
+                        });
                         this.cdr.detectChanges();
                     }
                 }

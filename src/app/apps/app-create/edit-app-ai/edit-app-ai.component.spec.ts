@@ -7,6 +7,67 @@ import { ApplicationService } from '../../../services/application.service';
 import { EditAppAiComponent } from './edit-app-ai.component';
 
 describe('EditAppAiComponent', () => {
+    it('sends the selected preview only for a new Vibe project', fakeAsync(() => {
+        const editVibeApp = jasmine.createSpy().and.returnValue(new Subject());
+        TestBed.configureTestingModule({
+            imports: [EditAppAiComponent],
+            providers: [
+                {provide: ApiService, useValue: {}},
+                {provide: ApplicationService, useValue: {editVibeApp}}
+            ]
+        });
+        const fixture = TestBed.createComponent(EditAppAiComponent);
+        const editor = fixture.componentInstance;
+        editor.vibeAppId = 1;
+        editor.prompt = 'Forecast';
+        fixture.detectChanges();
+        const buttons = fixture.nativeElement.querySelectorAll('fieldset button');
+        expect(buttons.length).toBe(6);
+        expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+        expect(buttons[1].querySelector('img').src).toContain('/neon.svg');
+        buttons[1].click();
+        fixture.detectChanges();
+        expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+        expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
+        expect(fixture.nativeElement.querySelector('details')).toBeNull();
+        editor.submit();
+        expect(editVibeApp).toHaveBeenCalledWith(1, 'Forecast', [], jasmine.any(Function), 'neon');
+        fixture.destroy();
+    }));
+
+    for (const vibeAppId of [1, null]) {
+        it(`keeps the original prompt collapsed when editing a ${vibeAppId ? 'Vibe' : 'no-code'} app`, fakeAsync(() => {
+            const editVibeApp = jasmine.createSpy().and.returnValue(new Subject());
+            TestBed.configureTestingModule({
+                imports: [EditAppAiComponent],
+                providers: [
+                    {provide: ApiService, useValue: {}},
+                    {provide: ApplicationService, useValue: {editVibeApp}}
+                ]
+            });
+            const fixture = TestBed.createComponent(EditAppAiComponent);
+            const editor = fixture.componentInstance;
+            editor.vibeAppId = vibeAppId;
+            editor.vibeRevision = vibeAppId ? 'revision' : null;
+            editor.initialPrompt = 'Forecast\n<b>Tomorrow</b>';
+            fixture.detectChanges();
+            tick();
+            expect(fixture.nativeElement.querySelector('fieldset')).toBeNull();
+            const details = fixture.nativeElement.querySelector('details');
+            expect(details.open).toBeFalse();
+            details.querySelector('summary').click();
+            expect(details.open).toBeTrue();
+            expect(details.textContent).toContain(editor.initialPrompt);
+            expect(fixture.nativeElement.querySelector('textarea').value).toBe('');
+            if (vibeAppId) {
+                editor.prompt = 'Update';
+                editor.submit();
+                expect(editVibeApp).toHaveBeenCalledWith(1, 'Update', [], jasmine.any(Function), undefined);
+            }
+            fixture.destroy();
+        }));
+    }
+
     it('shows the current position while waiting and switches to generation when the job starts', fakeAsync(() => {
         const response = new Subject<{vibeRevision: string}>();
         const editVibeApp = jasmine.createSpy().and.returnValue(response);
