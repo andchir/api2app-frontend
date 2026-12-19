@@ -1,0 +1,26 @@
+label {
+    min-width: 0;
+    font-size: .875rem;
+    font-weight: 500;
+}
+label input:not([type=checkbox]), label select, label textarea {
+    display: block;
+    margin-top: .375rem;
+    width: 100%;
+    padding: .5rem .625rem;
+    border-radius: .5rem;
+    border: 1px solid #d1d5db;
+    background-color: #f9fafb;
+    font-size: .875rem;
+    min-height: 2.5rem;
+    font-weight: 400;
+}
+label select { padding-right: 2.5rem; cursor: pointer; }
+.icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid #e5e7eb;
+    border-radius: .5rem;
+}
+.icon:hover { background: #f9fafb; }
+button:disabled { opacity: .45; cursor: not-allowed; }

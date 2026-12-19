@@ -6,7 +6,15 @@ import { catchError, map, Observable } from 'rxjs';
 import { BASE_URL } from '../../../environments/environment';
 import { DataService } from '../../services/data.service.abstract';
 import { CustomTable, CustomTableListResponse } from '../models/custom-table.interface';
-import { CustomTableField } from '../models/custom-table-field.interface';
+
+export type TableRow = Record<string, any>;
+
+export interface RecordPage {
+    count: number;
+    page: number;
+    total_pages: number;
+    results: TableRow[];
+}
 
 type CustomTableListApiResponse = CustomTable[] | {
     count?: number;
@@ -44,20 +52,29 @@ export class UserDataService extends DataService<CustomTable> {
             );
     }
 
-    addField(tableId: number, field: CustomTableField): Observable<CustomTableField> {
-        const url = `${this.requestUrl}/${tableId}/fields`;
-        return this.httpClient.post<CustomTableField>(url, field, this.httpOptions)
-            .pipe(
-                catchError(this.handleError)
-            );
+    records(tableId: number, page: number): Observable<RecordPage> {
+        return this.httpClient.get<RecordPage>(`${this.requestUrl}/${tableId}/records`, {
+            ...this.httpOptions, params: {page}
+        }).pipe(catchError(this.handleError));
     }
 
-    deleteField(tableId: number, fieldId: number): Observable<void> {
-        const url = `${this.requestUrl}/${tableId}/fields/${fieldId}`;
-        return this.httpClient.delete<void>(url, this.httpOptions)
-            .pipe(
-                catchError(this.handleError)
-            );
+    saveRecord(tableId: number, id: number, data: TableRow, files: Record<string, File>): Observable<TableRow> {
+        const url = `${this.requestUrl}/${tableId}/records` + (id ? '/' + id : '');
+        let body: FormData | {data: TableRow} = {data};
+        if (Object.keys(files).length) {
+            const form = new FormData();
+            form.append('data', JSON.stringify(data));
+            Object.entries(files).forEach(([name, file]) => form.append(name, file));
+            body = form;
+        }
+        const options = body instanceof FormData ? this.httpOptionsFormData : this.httpOptions;
+        return this.httpClient.request<TableRow>(id ? 'PATCH' : 'POST', url, {...options, body})
+            .pipe(catchError(this.handleError));
+    }
+
+    deleteRecord(tableId: number, id: number): Observable<void> {
+        return this.httpClient.delete<void>(`${this.requestUrl}/${tableId}/records/${id}`, this.httpOptions)
+            .pipe(catchError(this.handleError));
     }
 
     createApiItem(tableId: number): Observable<unknown> {

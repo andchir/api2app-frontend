@@ -1,0 +1,102 @@
+<section class="bg-white mt-6 border border-gray-200 rounded-lg shadow p-4 text-sm">
+    <div class="flex items-center justify-between gap-2 mb-4">
+        <h3 class="text-lg font-semibold"><span i18n="@@UserDataRecords">Records</span> · {{ page?.count || 0 }}</h3>
+        <button type="button" class="rounded-md bg-blue-600 hover:bg-blue-700 text-white px-4 py-2"
+                *ngIf="!draft" [disabled]="busy || !page" (click)="edit()" i18n="@@UserDataAddRecord">Add record</button>
+    </div>
+    <fieldset *ngIf="draft" [disabled]="busy" class="mb-4 border rounded-lg p-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            @for (field of table.fields; track field.column_name) {
+                @if (field.field_type === 'file') {
+                    @let key = field.column_name;
+                    @let file = files[key] || (draft[key] === null ? null : original?.[key]);
+                    <div class="min-w-0">
+                        <label [for]="'upload-' + key">{{ field.name }} {{ field.required ? '*' : '' }}</label>
+                        <div class="mt-1.5 flex items-center rounded-lg border transition-colors focus-within:ring-2 focus-within:ring-blue-500"
+                             [ngClass]="file ? 'bg-white border-gray-300' : 'bg-gray-50 border-dashed border-gray-400 hover:bg-blue-50 hover:border-blue-500'">
+                            <div class="relative flex min-w-0 flex-1 items-center gap-3 p-3" [title]="file?.name || ''">
+                                <input #upload type="file" [id]="'upload-' + key" [required]="field.required && !file"
+                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer file:cursor-pointer"
+                                       (change)="selectFile(key, upload)">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700 text-lg" aria-hidden="true">
+                                    <i class="bi" [ngClass]="file ? 'bi-file-earmark-check' : 'bi-cloud-arrow-up'"></i>
+                                </span>
+                                <div class="min-w-0 flex-1" aria-live="polite">
+                                    @if (file) {
+                                        <div class="truncate font-medium text-gray-900">{{ file.name }}</div>
+                                        <div class="text-xs text-gray-500">{{ fileSize(file.size) }}</div>
+                                    } @else {
+                                        <div class="font-medium text-blue-700" i18n>Select File</div>
+                                        <div class="hidden sm:block text-xs text-gray-500" i18n="@@UserDataDropFile">or drag a file here</div>
+                                    }
+                                </div>
+                                @if (file) {
+                                    <span class="text-blue-700 font-medium text-xs" i18n="@@UserDataReplaceFile">Replace</span>
+                                }
+                            </div>
+                            @if (file && (files[key] || !field.required)) {
+                                <button type="button" class="mr-2 w-9 h-9 shrink-0 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-700"
+                                        title="Remove File" i18n-title aria-label="Remove File" i18n-aria-label
+                                        (click)="removeFile(key)">
+                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                } @else {
+                    <label [ngSwitch]="field.field_type">
+                        {{ field.name }} {{ field.required ? '*' : '' }}
+                        <select *ngSwitchCase="'boolean'" [(ngModel)]="draft[field.column_name]">
+                            <option [ngValue]="null">—</option>
+                            <option [ngValue]="true">true</option>
+                            <option [ngValue]="false">false</option>
+                        </select>
+                        <textarea *ngSwitchCase="'text'" rows="3" [(ngModel)]="draft[field.column_name]"></textarea>
+                        <input *ngSwitchCase="'password'" type="password" maxlength="1024" autocomplete="new-password" [(ngModel)]="draft[field.column_name]">
+                        <input *ngSwitchDefault [type]="inputType(field.field_type)" step="any" [(ngModel)]="draft[field.column_name]">
+                        <span *ngIf="original && field.field_type === 'password'" class="text-xs text-gray-600" i18n="@@UserDataKeepPassword">Leave blank to keep the current password.</span>
+                    </label>
+                }
+            }
+        </div>
+        <div class="mt-4 flex gap-2">
+            <button type="button" class="rounded-md bg-green-600 text-white px-4 py-2" (click)="save()" i18n>Save</button>
+            <button type="button" class="rounded-md border px-4 py-2" (click)="cancel()" i18n>Cancel</button>
+        </div>
+    </fieldset>
+    <p role="alert" class="text-red-700 mb-3" *ngIf="error">{{ error }}</p>
+    <div class="overflow-x-auto" *ngIf="page">
+        <table class="w-full text-left">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="p-2">ID</th>
+                    <th class="p-2" *ngFor="let field of columns">{{ field.name }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="border-t" *ngFor="let row of page.results">
+                    <td class="p-2">{{ row['id'] }}</td>
+                    <td class="p-2 max-w-xs truncate" *ngFor="let field of columns">
+                        <a *ngIf="field.field_type === 'file'; else value" [href]="row[field.column_name]?.url" class="text-blue-700 underline" target="_blank" rel="noopener">
+                            {{ row[field.column_name]?.name }}
+                        </a>
+                        <ng-template #value>{{ row[field.column_name] ?? '—' }}</ng-template>
+                    </td>
+                    <td class="p-2 text-right whitespace-nowrap">
+                        <button class="icon mr-2" [disabled]="busy || !!draft" (click)="edit(row)" aria-label="Edit" i18n-aria-label="@@UserDataEdit"><i class="bi bi-pencil"></i></button>
+                        <button class="icon text-red-700" [disabled]="busy || !!draft" (click)="deleteId = row['id']; confirming = true"
+                                aria-label="Delete" i18n-aria-label="@@UserDataDelete"><i class="bi bi-trash3"></i></button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div *ngIf="page?.total_pages > 1" class="mt-3 flex items-center justify-center gap-3">
+        <button class="icon" [disabled]="busy || !!draft || page.page === 1" (click)="load(page.page - 1)">‹</button>
+        {{ page.page }} / {{ page.total_pages }}
+        <button class="icon" [disabled]="busy || !!draft || page.page === page.total_pages" (click)="load(page.page + 1)">›</button>
+    </div>
+</section>
+<app-confirm message="Permanently delete this record and its files?" i18n-message="@@UserDataDeleteRecord"
+             [(isActive)]="confirming" (confirmed)="remove()"></app-confirm>

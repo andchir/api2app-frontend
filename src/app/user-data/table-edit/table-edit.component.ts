@@ -1,8 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 
+import { inputType, parseValue } from '../models/field-value';
 import { CustomTable } from '../models/custom-table.interface';
 import { CustomTableField } from '../models/custom-table-field.interface';
 import { UserDataService } from '../services/user-data.service';
@@ -10,7 +11,7 @@ import { UserDataService } from '../services/user-data.service';
 @Component({
     selector: 'app-user-data-table-edit',
     templateUrl: './table-edit.component.html',
-    styleUrls: [],
+    styleUrls: ['./fields.css'],
     standalone: false
 })
 export class UserDataTableEditComponent implements OnInit, OnDestroy {
@@ -26,6 +27,8 @@ export class UserDataTableEditComponent implements OnInit, OnDestroy {
         {name: 'date', title: $localize`:@@UserDataFieldTypeDate:Date`},
         {name: 'datetime', title: $localize`:@@UserDataFieldTypeDateTime:DateTime`},
         {name: 'json', title: $localize`:@@UserDataFieldTypeJson:JSON`},
+        {name: 'login', title: $localize`:@@UserDataLogin:Login`},
+        {name: 'password', title: $localize`:@@UserDataPassword:Password`},
         {name: 'file', title: $localize`:@@UserDataFieldTypeFile:File`}
     ];
     errors: {[name: string]: string[]} = {};
@@ -38,7 +41,10 @@ export class UserDataTableEditComponent implements OnInit, OnDestroy {
     hiddenAccessKey = '************************';
     showAccessKeyLabel = $localize`:@@UserDataShowAccessKey:Show access key`;
     hideAccessKeyLabel = $localize`:@@UserDataHideAccessKey:Hide access key`;
-    selectedField: CustomTableField = null;
+    readonly inputType = inputType;
+    deleted: CustomTableField[] = [];
+    private saved = '';
+    editingRecord = false;
     isDeleteFieldAction = false;
     isCreateApiAction = false;
     destroyed$: Subject<void> = new Subject();
@@ -92,8 +98,7 @@ export class UserDataTableEditComponent implements OnInit, OnDestroy {
             .pipe(takeUntil(this.destroyed$))
             .subscribe({
                 next: (res) => {
-                    this.data = res;
-                    this.data.fields = this.data.fields || [];
+                    this.loadTable(res);
                     this.loading = false;
                 },
                 error: (err) => {
@@ -110,36 +115,70 @@ export class UserDataTableEditComponent implements OnInit, OnDestroy {
         this.data.fields.push(UserDataTableEditComponent.getDefaultField(this.data.fields.length));
     }
 
-    deleteField(field: CustomTableField): void {
-        if (!field.id) {
-            this.data.fields = this.data.fields.filter((item) => item !== field);
-            this.reorderFields();
-            return;
+    private loadTable(table: CustomTable): void {
+        this.data = table;
+        this.data.fields ||= [];
+        for (const field of this.data.fields) {
+            if (field.field_type === 'json' && field.default_value != null) {
+                field.default_value = JSON.stringify(field.default_value);
+            }
         }
-        this.selectedField = field;
-        this.isDeleteFieldAction = true;
+        this.deleted = [];
+        this.saved = JSON.stringify(this.data);
     }
 
-    deleteFieldConfirmed(): void {
-        if (!this.selectedField?.id || !this.data.id) {
-            return;
+    get dirty(): boolean {
+        return this.saved !== JSON.stringify(this.data);
+    }
+
+    hasType(type: string): boolean {
+        return this.data.fields.some(field => field.field_type === type);
+    }
+
+    addCredentials(): void {
+        if (this.data.fields.length === 1 && !this.data.fields[0].id &&
+            !this.data.fields[0].name && !this.data.fields[0].column_name) {
+            this.data.fields = [];
         }
-        this.loading = true;
-        this.isDeleteFieldAction = false;
-        this.userDataService.deleteField(this.data.id, this.selectedField.id)
-            .pipe(takeUntil(this.destroyed$))
-            .subscribe({
-                next: () => {
-                    this.selectedField = null;
-                    this.getData();
-                },
-                error: (err) => {
-                    this.errors = this.normalizeErrors(err);
-                    this.message = this.getErrorMessage(this.errors);
-                    this.messageType = 'error';
-                    this.loading = false;
-                }
-            });
+        for (const type of ['login', 'password']) {
+            if (!this.hasType(type)) {
+                this.data.fields.push({
+                    ...UserDataTableEditComponent.getDefaultField(this.data.fields.length),
+                    name: this.fieldTypes.find(t => t.name === type).title,
+                    column_name: type,
+                    field_type: type,
+                    required: this.isNewItem || type === 'login'
+                });
+            }
+        }
+    }
+
+    changeType(field: CustomTableField, type: string): void {
+        field.field_type = type;
+        field.default_value = null;
+        if (type === 'login') {
+            field.required = true;
+        }
+    }
+
+    moveField(index: number, step: number): void {
+        const fields = this.data.fields;
+        fields.splice(index + step, 0, ...fields.splice(index, 1));
+        this.reorderFields();
+    }
+
+    deleteField(field: CustomTableField): void {
+        if (field.id) {
+            this.deleted.push(field);
+        }
+        this.data.fields = this.data.fields.filter(item => item !== field);
+        this.reorderFields();
+    }
+
+    restoreField(field: CustomTableField): void {
+        this.deleted = this.deleted.filter(item => item !== field);
+        this.data.fields.splice(field.order_index, 0, field);
+        this.reorderFields();
     }
 
     createApiItem(): void {
@@ -174,9 +213,16 @@ export class UserDataTableEditComponent implements OnInit, OnDestroy {
             });
     }
 
-    saveData(): void {
+    saveData(confirmed = false): void {
+        if (this.loading || this.editingRecord) {
+            return;
+        }
+        if (this.deleted.length && !confirmed) {
+            this.isDeleteFieldAction = true;
+            return;
+        }
         if (!this.data.title?.trim()) {
-            this.errors = {title: ['Title is required.']};
+            this.errors = {title: [$localize`:@@UserDataTitleRequired:Title is required.`]};
             this.message = $localize `Please correct the errors.`;
             this.messageType = 'error';
             return;
@@ -184,34 +230,28 @@ export class UserDataTableEditComponent implements OnInit, OnDestroy {
 
         this.message = '';
         this.errors = {};
+        const isNewItem = this.isNewItem;
+        let payload: Partial<CustomTable>;
+        try {
+            payload = this.createPayload();
+        } catch (error) {
+            this.message = error.message;
+            this.messageType = 'error';
+            return;
+        }
         this.loading = true;
         this.submitted = true;
-
-        const isNewItem = this.isNewItem;
-        const payload = this.createPayload();
-
         const request$ = isNewItem
             ? this.userDataService.postItem(payload as CustomTable)
             : this.userDataService.patch(this.data.id, {
-                title: payload.title,
-                description: payload.description
-            }).pipe(
-                switchMap((res) => {
-                    const newFields = (this.data.fields || []).filter((field) => !field.id && field.name.trim());
-                    if (newFields.length === 0) {
-                        return of(res);
-                    }
-                    return forkJoin(newFields.map((field) => this.userDataService.addField(this.data.id, this.cleanField(field))))
-                        .pipe(switchMap(() => this.userDataService.getItem(this.data.id)));
-                })
-            );
+                ...payload, deleted_field_ids: this.deleted.map(field => field.id)
+            });
 
         request$
             .pipe(takeUntil(this.destroyed$))
             .subscribe({
                 next: (res) => {
-                    this.data = res;
-                    this.data.fields = this.data.fields || [];
+                    this.loadTable(res);
                     this.itemId = res.id;
                     this.loading = false;
                     this.submitted = false;
@@ -233,26 +273,29 @@ export class UserDataTableEditComponent implements OnInit, OnDestroy {
 
     createPayload(): Partial<CustomTable> {
         const fields = (this.data.fields || [])
-            .filter((field) => field.name.trim())
+            .filter(field => field.id || field.name.trim() || field.column_name.trim())
             .map((field, index) => this.cleanField(field, index));
         return {
             title: this.data.title.trim(),
-            name: this.data.name?.trim() || this.data.title.trim(),
+            name: this.data.name?.trim() || '',
             description: this.data.description || '',
             fields
         };
     }
 
     cleanField(field: CustomTableField, index: number = field.order_index): CustomTableField {
+        if (!field.name.trim()) {
+            throw new Error((index + 1) + ' — ' + $localize`:@@UserDataNameRequired:Field name is required.`);
+        }
         const cleanField = Object.assign({}, field, {
             name: field.name.trim(),
             column_name: field.column_name.trim(),
+            default_value: parseValue(field, field.default_value),
             order_index: index
         });
-        if (!['string', 'file'].includes(cleanField.field_type)) {
+        if (!['string', 'login'].includes(cleanField.field_type)) {
             cleanField.max_length = null;
         }
-        delete cleanField.id;
         delete cleanField.table;
         return cleanField;
     }
@@ -275,13 +318,17 @@ export class UserDataTableEditComponent implements OnInit, OnDestroy {
         }
         const errors: {[name: string]: string[]} = {};
         Object.keys(err).forEach((key) => {
-            errors[key] = Array.isArray(err[key]) ? err[key] : [String(err[key])];
+            errors[key] = (Array.isArray(err[key]) ? err[key] : [err[key]]).flatMap((value, i) =>
+                typeof value === 'object' && value
+                    ? Object.entries(value).map(([label, text]) => (i + 1) + '. ' + label + ' — ' + text)
+                    : [String(value)]
+            );
         });
         return errors;
     }
 
     private getErrorMessage(errors: {[name: string]: string[]}): string {
-        return errors['detail']?.join(' ') || $localize `Please correct the errors.`;
+        return Object.values(errors).flat().join(' ') || $localize `Please correct the errors.`;
     }
 
     ngOnDestroy(): void {
