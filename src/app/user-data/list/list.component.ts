@@ -24,7 +24,7 @@ export class UserDataListComponent extends ListAbstractComponent<CustomTable> im
         route: ActivatedRoute,
         router: Router,
         authService: AuthService,
-        dataService: UserDataService
+        public override dataService: UserDataService
     ) {
         super(locale, route, router, authService, dataService);
         this.perPage = 16;
@@ -70,6 +70,7 @@ export class UserDataListComponent extends ListAbstractComponent<CustomTable> im
             .subscribe({
                 next: () => {
                     this.selectionClear();
+                    this.dataService.refreshLimits();
                     this.getData();
                 },
                 error: (err) => {

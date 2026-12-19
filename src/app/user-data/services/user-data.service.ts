@@ -1,11 +1,21 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable, LOCALE_ID } from '@angular/core';
 
-import { catchError, map, Observable } from 'rxjs';
+import { catchError, map, Observable, of, startWith, Subject, switchMap, tap } from 'rxjs';
 
 import { BASE_URL } from '../../../environments/environment';
 import { DataService } from '../../services/data.service.abstract';
 import { CustomTable, CustomTableListResponse } from '../models/custom-table.interface';
+
+export interface TableLimits {
+    tables_used: number;
+    tables_limit: number | null;
+    files: {
+        used_bytes: number;
+        limit_bytes: number;
+        max_file_bytes: number;
+    } | null;
+}
 
 export type TableRow = Record<string, any>;
 
@@ -23,6 +33,17 @@ type CustomTableListApiResponse = CustomTable[] | {
 
 @Injectable()
 export class UserDataService extends DataService<CustomTable> {
+
+    private readonly limitsChanged = new Subject<void>();
+    readonly limits$ = this.limitsChanged.pipe(
+        startWith(undefined),
+        switchMap(() => this.httpClient.get<TableLimits>(`${this.requestUrl}/limits`, this.httpOptions)
+            .pipe(catchError(() => of(null))))
+    );
+
+    refreshLimits(): void {
+        this.limitsChanged.next();
+    }
 
     constructor(
         @Inject(LOCALE_ID) public locale: string,
@@ -69,12 +90,12 @@ export class UserDataService extends DataService<CustomTable> {
         }
         const options = body instanceof FormData ? this.httpOptionsFormData : this.httpOptions;
         return this.httpClient.request<TableRow>(id ? 'PATCH' : 'POST', url, {...options, body})
-            .pipe(catchError(this.handleError));
+            .pipe(tap(() => this.refreshLimits()), catchError(this.handleError));
     }
 
     deleteRecord(tableId: number, id: number): Observable<void> {
         return this.httpClient.delete<void>(`${this.requestUrl}/${tableId}/records/${id}`, this.httpOptions)
-            .pipe(catchError(this.handleError));
+            .pipe(tap(() => this.refreshLimits()), catchError(this.handleError));
     }
 
     createApiItem(tableId: number): Observable<unknown> {

@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CustomTable } from '../models/custom-table.interface';
 import { CustomTableField } from '../models/custom-table-field.interface';
 import { inputType, parseValue } from '../models/field-value';
-import { RecordPage, TableRow, UserDataService } from '../services/user-data.service';
+import { RecordPage, TableLimits, TableRow, UserDataService } from '../services/user-data.service';
 
 @Component({
     selector: 'app-table-records',
@@ -13,6 +13,7 @@ import { RecordPage, TableRow, UserDataService } from '../services/user-data.ser
 })
 export class TableRecordsComponent implements OnInit {
     @Input() table: CustomTable;
+    @Input() fileLimits: TableLimits['files'];
     @Output() editing = new EventEmitter<boolean>();
     readonly inputType = inputType;
     columns: CustomTableField[];
@@ -83,15 +84,6 @@ export class TableRecordsComponent implements OnInit {
         } else {
             this.draft[key] = null;
         }
-    }
-
-    fileSize(bytes: number): string {
-        if (bytes < 1024) {
-            return bytes + ' B';
-        }
-        return bytes < 1024 ** 2
-            ? (bytes / 1024).toFixed(1) + ' KB'
-            : (bytes / 1024 ** 2).toFixed(1) + ' MB';
     }
 
     save(): void {

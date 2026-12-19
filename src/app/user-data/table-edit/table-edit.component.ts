@@ -16,6 +16,7 @@ import { UserDataService } from '../services/user-data.service';
 })
 export class UserDataTableEditComponent implements OnInit, OnDestroy {
 
+    readonly limits$ = this.userDataService.limits$;
     itemId = 0;
     data: CustomTable = UserDataTableEditComponent.getDefaultTable();
     fieldTypes = [
@@ -259,6 +260,8 @@ export class UserDataTableEditComponent implements OnInit, OnDestroy {
                     this.messageType = 'success';
                     if (isNewItem) {
                         this.router.navigate(['user-data', 'edit', String(res.id)]);
+                    } else {
+                        this.userDataService.refreshLimits();
                     }
                 },
                 error: (err) => {

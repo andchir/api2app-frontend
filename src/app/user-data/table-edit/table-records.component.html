@@ -11,7 +11,14 @@
                     @let key = field.column_name;
                     @let file = files[key] || (draft[key] === null ? null : original?.[key]);
                     <div class="min-w-0">
-                        <label [for]="'upload-' + key">{{ field.name }} {{ field.required ? '*' : '' }}</label>
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-2">
+                            <label [for]="'upload-' + key">{{ field.name }} {{ field.required ? '*' : '' }}</label>
+                            @if (fileLimits) {
+                                <span class="text-xs text-gray-500" [class.text-red-700]="files[key]?.size > fileLimits.max_file_bytes">
+                                    <span i18n="@@UserDataFileLimit">Maximum file size</span> · {{ fileLimits.max_file_bytes | tableBytes }}
+                                </span>
+                            }
+                        </div>
                         <div class="mt-1.5 flex items-center rounded-lg border transition-colors focus-within:ring-2 focus-within:ring-blue-500"
                              [ngClass]="file ? 'bg-white border-gray-300' : 'bg-gray-50 border-dashed border-gray-400 hover:bg-blue-50 hover:border-blue-500'">
                             <div class="relative flex min-w-0 flex-1 items-center gap-3 p-3" [title]="file?.name || ''">
@@ -24,7 +31,7 @@
                                 <div class="min-w-0 flex-1" aria-live="polite">
                                     @if (file) {
                                         <div class="truncate font-medium text-gray-900">{{ file.name }}</div>
-                                        <div class="text-xs text-gray-500">{{ fileSize(file.size) }}</div>
+                                        <div class="text-xs text-gray-500">{{ file.size | tableBytes }}</div>
                                     } @else {
                                         <div class="font-medium text-blue-700" i18n>Select File</div>
                                         <div class="hidden sm:block text-xs text-gray-500" i18n="@@UserDataDropFile">or drag a file here</div>

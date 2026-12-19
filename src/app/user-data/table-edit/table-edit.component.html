@@ -1,3 +1,5 @@
+@let limits = limits$ | async;
+@let full = !itemId && limits?.tables_limit && limits.tables_used >= limits.tables_limit;
 <header class="bg-white shadow sticky top-0 z-40">
     <div class="mx-auto max-w-7xl py-3 px-4 sm:px-6 lg:px-8">
         <div class="block sm:flex justify-between">
@@ -23,7 +25,7 @@
             <div class="flex gap-2 justify-center sm:justify-start">
                 <button type="button"
                         class="border border-green-500 bg-green-500 text-white rounded-md px-6 py-2 transition duration-500 ease select-none hover:bg-green-600 focus:outline-none focus:shadow-outline"
-                        [disabled]="loading || editingRecord || createApiLoading || (itemId && !data.id)"
+                        [disabled]="full || loading || editingRecord || createApiLoading || (itemId && !data.id)"
                         (click)="saveData()">
                     <svg aria-hidden="true" class="inline w-4 h-4 mr-2 text-gray-200 animate-spin fill-gray-600" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg" *ngIf="loading && submitted">
                         <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor"/>
@@ -44,6 +46,7 @@
             <span *ngIf="!data?.id" i18n="@@UserDataCreateTable">Create Table</span>
         </h2>
 
+        <app-table-limits *ngIf="limits" [limits]="limits"></app-table-limits>
         <fieldset [disabled]="loading || editingRecord || createApiLoading" class="min-w-0">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
             <section class="lg:col-span-2">
@@ -201,7 +204,7 @@
         </section>
         </fieldset>
         <p *ngIf="data.id && dirty" class="mt-5 text-sm text-gray-600" i18n="@@UserDataDirty">Save your changes to manage records and generate the API.</p>
-        <app-table-records *ngIf="data.id && !dirty && !submitted" [table]="data" (editing)="editingRecord = $event"></app-table-records>
+        <app-table-records *ngIf="data.id && !dirty && !submitted" [table]="data" [fileLimits]="limits?.files" (editing)="editingRecord = $event"></app-table-records>
     </div>
 </main>
 

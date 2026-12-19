@@ -9,6 +9,7 @@ import { ConfirmComponent } from '../../shared/confirm/confirm.component';
 import { of } from 'rxjs';
 import { UserDataTableEditComponent } from './table-edit.component';
 import { TableRecordsComponent } from './table-records.component';
+import { TableBytesPipe, TableLimitsComponent } from '../limits.component';
 import { UserDataService } from '../services/user-data.service';
 
 describe('Custom tables', () => {
@@ -21,12 +22,32 @@ describe('Custom tables', () => {
         }))
     });
 
+    it('shows table and file usage, including full and unlimited states', () => {
+        const fixture = TestBed.createComponent(TableLimitsComponent);
+        const page = fixture.nativeElement as HTMLElement;
+        fixture.componentInstance.limits = {
+            tables_used: 2, tables_limit: 2,
+            files: {used_bytes: 256 * 1024 ** 2, limit_bytes: 1024 ** 3, max_file_bytes: 6 * 1024 ** 2}
+        };
+        fixture.detectChanges();
+        expect(page.textContent).toContain('2 / 2');
+        expect(page.textContent).toContain('Table limit reached');
+        expect(page.textContent).toContain('256 MB / 1 GB');
+        expect(page.textContent).toContain('768 MB');
+        expect(page.textContent).toContain('6 MB');
+        fixture.componentInstance.limits = {tables_used: 2, tables_limit: null, files: null};
+        fixture.detectChanges();
+        expect(page.textContent).toContain('Unlimited');
+        expect(page.textContent).not.toContain('Table limit reached');
+        expect(page.textContent).toContain('temporarily unavailable');
+    });
+
     it('shows a dropdown and changes the type of both saved and new fields', async () => {
         const service = jasmine.createSpyObj<UserDataService>('service', ['getItem', 'records']);
         service.getItem.and.returnValue(of(makeTable()));
         service.records.and.returnValue(of({results: [], page: 1, total_pages: 1, count: 0}));
         await TestBed.configureTestingModule({
-            imports: [CommonModule, FormsModule, RouterModule.forRoot([]), NgxTippyModule],
+            imports: [CommonModule, FormsModule, TableLimitsComponent, TableBytesPipe, RouterModule.forRoot([]), NgxTippyModule],
             declarations: [UserDataTableEditComponent, TableRecordsComponent, AlertComponent, ConfirmComponent],
             providers: [
                 {provide: UserDataService, useValue: service},
@@ -53,7 +74,7 @@ describe('Custom tables', () => {
     });
 
     it('saves stable ids, order and typed defaults in one patch', () => {
-        const service = jasmine.createSpyObj<UserDataService>('service', ['getItem', 'patch']);
+        const service = jasmine.createSpyObj<UserDataService>('service', ['getItem', 'patch', 'refreshLimits']);
         service.getItem.and.returnValue(of(makeTable()));
         service.patch.and.returnValue(of(makeTable()));
         const edit = new UserDataTableEditComponent(null, null, service);
@@ -69,7 +90,7 @@ describe('Custom tables', () => {
     });
 
     it('requires confirmation and supports restoring a removed field', () => {
-        const service = jasmine.createSpyObj<UserDataService>('service', ['getItem', 'patch']);
+        const service = jasmine.createSpyObj<UserDataService>('service', ['getItem', 'patch', 'refreshLimits']);
         service.getItem.and.returnValue(of(makeTable()));
         service.patch.and.returnValue(of(makeTable()));
         const edit = new UserDataTableEditComponent(null, null, service);
@@ -105,12 +126,13 @@ describe('Custom tables', () => {
         service.records.and.returnValue(of({results: [], page: 1, total_pages: 1, count: 0}));
         service.saveRecord.and.returnValue(of({id: 5}));
         await TestBed.configureTestingModule({
-            imports: [CommonModule, FormsModule],
+            imports: [CommonModule, FormsModule, TableBytesPipe],
             declarations: [TableRecordsComponent, ConfirmComponent],
             providers: [{provide: UserDataService, useValue: service}]
         }).compileComponents();
         const fixture = TestBed.createComponent(TableRecordsComponent);
         const editor = fixture.componentInstance;
+        editor.fileLimits = {used_bytes: 0, limit_bytes: 4096, max_file_bytes: 3072};
         editor.table = {...makeTable(), fields: [{
             ...UserDataTableEditComponent.getDefaultField(), name: 'Document', column_name: 'doc',
             field_type: 'file', required: false
@@ -132,10 +154,11 @@ describe('Custom tables', () => {
             fixture.detectChanges();
         };
         expect(page.textContent).toContain('Select File');
+        expect(page.textContent).toContain('3 kB');
         expect(getComputedStyle(page.querySelector('input[type=file]')).opacity).toBe('0');
         choose();
         expect(page.textContent).toContain('invoice.pdf');
-        expect(page.textContent).toContain('2.0 KB');
+        expect(page.textContent).toContain('2 kB');
         clear();
         expect(page.textContent).toContain('Select File');
         choose();
@@ -155,7 +178,7 @@ describe('Custom tables', () => {
         const service = jasmine.createSpyObj<UserDataService>('service', ['records']);
         service.records.and.returnValue(of({results: [{id: 1, login: 'test'}], page: 1, total_pages: 1, count: 1}));
         await TestBed.configureTestingModule({
-            imports: [CommonModule, FormsModule],
+            imports: [CommonModule, FormsModule, TableBytesPipe],
             declarations: [TableRecordsComponent, ConfirmComponent],
             providers: [{provide: UserDataService, useValue: service}]
         }).compileComponents();
