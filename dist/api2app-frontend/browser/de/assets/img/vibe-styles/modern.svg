@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+  <desc>Modern weather dashboard on dark graphite with subtle blue undertones, a large white 24°, a satin titanium sun and cloud, and a cool brushed-steel selection in the hourly forecast.</desc>
+  <defs>
+    <linearGradient id="graphite" x2=".85" y2="1">
+      <stop stop-color="#2a3b52"/><stop offset=".55" stop-color="#1c283a"/><stop offset="1" stop-color="#0e1521"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1=".15" x2="1" y2=".75">
+      <stop stop-color="#90a9c6"/><stop offset=".32" stop-color="#eef6ff"/>
+      <stop offset=".72" stop-color="#a0b7d1"/><stop offset="1" stop-color="#e0ecfa"/>
+    </linearGradient>
+    <linearGradient id="titanium" x1=".3" y1="0" x2=".55" y2="1">
+      <stop stop-color="#eff4fa"/><stop offset=".28" stop-color="#97afcb"/>
+      <stop offset=".8" stop-color="#415779"/><stop offset="1" stop-color="#718bab"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".15" y2="1">
+      <stop stop-color="#ffffff"/><stop offset="1" stop-color="#849cba"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="120" fill="url(#graphite)"/>
+  <g stroke-linecap="round" fill="none" stroke="url(#silver)" stroke-width="2.5">
+    <path d="M183 9v5m16 2-3.5 3.5M206 32h-5m-2 16-3.5-3.5M167 16l3.5 3.5"/>
+    <circle cx="183" cy="32" r="13" fill="url(#silver)" stroke="url(#edge)" stroke-width="1"/>
+  </g>
+  <path d="M149 63a11 11 0 0 1-1-22 17 17 0 0 1 32 3 9.5 9.5 0 0 1 0 19Z"
+        fill="url(#titanium)" stroke="url(#edge)" stroke-width="1.5"/>
+  <rect x="14" y="75" width="212" height="34" rx="12" fill="#0e1521" stroke="#40536c"/>
+  <rect x="69" y="78" width="49" height="28" rx="9" fill="url(#silver)" stroke="url(#edge)"/>
+  <path d="M173 85v14" stroke="#40536c"/>
+  <g font-family="Arial,sans-serif">
+    <text x="20" y="60" fill="#f3f5f8" font-size="56" font-weight="500" letter-spacing="-2">24°</text>
+    <g font-size="14" font-weight="bold" text-anchor="middle" fill="#bbcbe0">
+      <text x="41" y="97">09</text><text x="94" y="97" fill="#0e1521">12</text>
+      <text x="147" y="97">15</text><text x="200" y="97">18</text>
+    </g>
+  </g>
+</svg>
