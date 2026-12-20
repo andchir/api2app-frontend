@@ -44,7 +44,7 @@ export class EditAppAiComponent implements OnInit, OnDestroy {
     initialPrompt?: string;
     readonly styles = [
         {id: 'minimal', name: $localize`:@@VibeStyleMinimal:Minimalism`},
-        {id: 'neon', name: $localize`:@@VibeStyleNeon:Neon`},
+        {id: 'modern', name: $localize`:@@VibeStyleModern:Modern`},
         {id: 'glass', name: $localize`:@@VibeStyleGlass:Frosted glass`},
         {id: 'pastel', name: $localize`:@@VibeStylePastel:Pastel`},
         {id: 'brutalism', name: $localize`:@@VibeStyleBrutalism:Neo-brutalism`},

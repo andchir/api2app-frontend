@@ -24,14 +24,15 @@ describe('EditAppAiComponent', () => {
         const buttons = fixture.nativeElement.querySelectorAll('fieldset button');
         expect(buttons.length).toBe(6);
         expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
-        expect(buttons[1].querySelector('img').src).toContain('/neon.svg');
+        expect(buttons[1].textContent).toContain('Modern');
+        expect(buttons[1].querySelector('img').src).toContain('/modern.svg');
         buttons[1].click();
         fixture.detectChanges();
         expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
         expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
         expect(fixture.nativeElement.querySelector('details')).toBeNull();
         editor.submit();
-        expect(editVibeApp).toHaveBeenCalledWith(1, 'Forecast', [], jasmine.any(Function), 'neon');
+        expect(editVibeApp).toHaveBeenCalledWith(1, 'Forecast', [], jasmine.any(Function), 'modern');
         fixture.destroy();
     }));
 
