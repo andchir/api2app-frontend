@@ -5,7 +5,7 @@
 <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 gap-4 mb-5 md:grid-cols-2">
         <div class="flex gap-3">
-            <app-upload-image-circle [imageUrl]="data.image" [(ngModel)]="files.image"></app-upload-image-circle>
+            <app-upload-image-circle [allowSvg]="true" [imageUrl]="data.image" [(ngModel)]="files.image"></app-upload-image-circle>
             <form class="flex-grow" (ngSubmit)="saveData()">
                 <label for="vibe-name" class="block mb-2" i18n>Application name</label>
                 <input id="vibe-name" name="name" [(ngModel)]="data.name" required maxlength="200"

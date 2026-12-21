@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, forwardRef, Input } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, forwardRef, Input, OnDestroy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+
+const RASTER_EXTENSIONS = '.png,.jpg,.jpeg,.webp';
 
 @Component({
     selector: 'app-upload-image-circle',
@@ -12,20 +14,15 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: false
 })
-export class ImageUploadCircleComponent implements ControlValueAccessor {
+export class ImageUploadCircleComponent implements ControlValueAccessor, OnDestroy {
 
-    private _value: File;
     @Input() imageUrl: string;
+    @Input() allowSvg = false;
+    previewUrl = '';
+    cropPreview = false;
 
-    get value() {
-        return this._value;
-    }
-
-    @Input()
-    set value(val) {
-        this._value = val;
-        this.onChange(this._value);
-        this.cdr.detectChanges();
+    get acceptedTypes(): string {
+        return this.allowSvg ? RASTER_EXTENSIONS + ',.svg' : RASTER_EXTENSIONS;
     }
 
     constructor(
@@ -36,8 +33,21 @@ export class ImageUploadCircleComponent implements ControlValueAccessor {
 
     onTouched(_: any) {}
 
-    writeValue(value: any) {
-        this.value = value;
+    writeValue(value: File | null) {
+        if (this.previewUrl) {
+            URL.revokeObjectURL(this.previewUrl);
+        }
+        const svg = value?.name.toLowerCase().endsWith('.svg');
+        this.cropPreview = !!value && !svg;
+        const preview = svg ? value.slice(0, value.size, 'image/svg+xml') : value;
+        this.previewUrl = preview ? URL.createObjectURL(preview) : '';
+        this.cdr.markForCheck();
+    }
+
+    ngOnDestroy(): void {
+        if (this.previewUrl) {
+            URL.revokeObjectURL(this.previewUrl);
+        }
     }
 
     registerOnChange(fn: (_: any) => void) {
@@ -48,38 +58,19 @@ export class ImageUploadCircleComponent implements ControlValueAccessor {
         this.onTouched = fn;
     }
 
-    onFileChange(event: Event, imageEl: HTMLImageElement) {
-        const inputEl = event.target as HTMLInputElement;
-        const fieldName = inputEl.dataset['name'] || 'image';
-        const files = Array.from(inputEl.files);
-        this.onAddFiles(files, fieldName, imageEl);
-    }
-
-    buttonFileHandle(fileInput: HTMLInputElement) {
-        fileInput.click();
-    }
-
-    getFileExtension(fileName: string): string {
-        return fileName.split('.').pop().toLowerCase();
-    }
-
-    onAddFiles(files: File[], fieldName, imageEl: HTMLImageElement): void {
-        if (files.length === 0 || !['png', 'jpg', 'jpeg', 'webp'].includes(this.getFileExtension(files[0].name))) {
+    selectFile(file?: File): void {
+        const name = file?.name.toLowerCase();
+        if (!name || !this.acceptedTypes.split(',').some(ext => name.endsWith(ext))) {
             return;
         }
-        this.imageUrl = null;
-        // this.imageUrl = files.length > 0 ? URL.createObjectURL(files[0]) : '';
-        const imageUrl = files.length > 0 ? URL.createObjectURL(files[0]) : '';
-        imageEl.src = 'assets/img/transp.gif';
-        imageEl.style.backgroundImage = `url(${imageUrl})`;
-        this.value = files[0];
+        this.writeValue(file);
+        this.onChange(file);
     }
 
-    dropHandler(event: DragEvent, imageEl: HTMLImageElement): void {
+    dropHandler(event: DragEvent): void {
         event.preventDefault();
         event.stopPropagation();
-        const files = this.getTransferredFiles(event.dataTransfer);
-        this.onAddFiles(files, 'image', imageEl);
+        this.selectFile(event.dataTransfer?.files[0]);
         (event.target as HTMLElement).classList.remove('border-green-500');
     }
 
@@ -93,15 +84,5 @@ export class ImageUploadCircleComponent implements ControlValueAccessor {
 
     dragLeave(event: DragEvent): void {
         (event.target as HTMLElement).classList.remove('border-green-500');
-    }
-
-    getTransferredFiles(dataTransfer: DataTransfer): File[] {
-        const files = [];
-        if (dataTransfer.items) {
-            for (let i = 0; i < dataTransfer.items.length; i++) {
-                files.push(dataTransfer.items[i].getAsFile());
-            }
-        }
-        return files;
     }
 }

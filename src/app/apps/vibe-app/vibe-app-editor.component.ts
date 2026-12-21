@@ -114,9 +114,9 @@ export class VibeAppEditorComponent implements AfterViewInit {
                         void this.router.navigate(['/apps', 'edit', saved.id], {queryParams: {assistant: 1}, replaceUrl: true});
                     }
                 },
-                error: () => {
+                error: (err) => {
                     this.saving = false;
-                    this.showMessage($localize`:@@VibeSaveError:Could not save the application.`);
+                    this.showMessage(err?.image?.[0] || $localize`:@@VibeSaveError:Could not save the application.`);
                 },
             });
     }

@@ -880,6 +880,8 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
                     this.data.id = this.itemId;
                     this.data.uuid = res.uuid;
                     this.data.language = res.language;
+                    this.data.image = res.image;
+                    this.files['image'] = null;
                     this.previewUrl = this.dataService.getPreviewUrl(res);
                     this.loading = false;
                     this.saving = false;
@@ -892,7 +894,7 @@ export class ApplicationCreateComponent extends ApplicationSharedComponent imple
                 },
                 error: (err) => {
                     this.errorsObj = err;
-                    this.message = $localize `Please correct the errors.`;
+                    this.message = err?.image?.[0] || $localize `Please correct the errors.`;
                     this.messageType = 'error';
                     this.loading = false;
                     this.saving = false;
