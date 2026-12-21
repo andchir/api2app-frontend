@@ -1,6 +1,10 @@
 {
     "locale": "fr",
     "translations": {
+        "GenerateAppLogo": "Générer une image",
+        "GeneratingAppLogo": "Génération de l’icône de l’application…",
+        "LogoDailyLimit": "Vous avez atteint la limite quotidienne de génération d’icônes. Réessayez demain.",
+        "LogoGenerationError": "Impossible de générer l’icône de l’application. Veuillez réessayer.",
         "VibeAppStyle": "Style de l’application",
         "AssistantInitialPrompt": "Demande initiale",
         "VibeStyleMinimal": "Minimalisme",

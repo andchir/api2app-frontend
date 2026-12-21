@@ -1,17 +1,55 @@
-<input class="hidden no-pointer-events" type="file" [accept]="acceptedTypes"
-       (change)="selectFile(fileInput.files[0]); fileInput.value = ''"
-       #fileInput>
-<div class="group relative w-24 h-24 border border-gray-300 rounded-full cursor-pointer hover:border-gray-400 overflow-hidden"
-     title="Upload image"
-     i18n-title
-     (drop)="dropHandler($event)"
-     (dragover)="dragOverHandler($event)"
-     (dragenter)="dragEnter($event)"
-     (dragleave)="dragLeave($event)"
-     (click)="fileInput.click()">
-    <img class="w-24 h-24 rounded-full no-pointer-events" [class.object-cover]="cropPreview"
-         [src]="previewUrl || imageUrl || 'assets/img/icon-image.png'" alt="">
-    <div class="w-full h-full absolute left-0 top-0 flex items-center justify-center text-gray-600 bg-white bg-opacity-80 text-3xl opacity-0 transition-opacity no-pointer-events group-hover:opacity-100">
-        <i class="bi bi-upload"></i>
-    </div>
+<input class="hidden" type="file" [accept]="acceptedTypes"
+       (change)="selectFile(fileInput.files[0]); fileInput.value = ''" #fileInput>
+<div class="relative h-24 w-24" (mouseenter)="actionsOpen = !!application && !generating" (mouseleave)="actionsOpen = false"
+     (focusout)="closeOnFocusOut($event)" (keydown.escape)="actionsOpen = false; trigger.focus()"
+     (drop)="dropHandler($event)" (dragover)="dragOverHandler($event)"
+     (dragenter)="dragEnter($event)" (dragleave)="dragLeave($event)">
+    <button #trigger type="button" class="group relative block h-full w-full overflow-hidden rounded-full border border-gray-300 hover:border-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-500"
+            [attr.aria-expanded]="application ? actionsOpen : null"
+            aria-label="Upload image" i18n-aria-label
+            (click)="openPicker(fileInput, progress)">
+        <img class="h-full w-full pointer-events-none" [class.object-cover]="cropPreview"
+             [src]="previewUrl || imageUrl || 'assets/img/icon-image.png'" alt="">
+        <span class="absolute inset-0 flex items-center justify-center bg-white/80 text-3xl text-gray-600 transition-opacity pointer-events-none group-hover:opacity-100 group-focus-visible:opacity-100"
+              [class.opacity-0]="!generating">
+            @if (generating) {
+                <span aria-hidden="true" class="h-7 w-7 animate-spin rounded-full border-4 border-indigo-100 border-t-indigo-600"></span>
+            } @else {
+                <i class="bi bi-upload" aria-hidden="true"></i>
+            }
+        </span>
+    </button>
+    @if (application && actionsOpen) {
+        <div class="absolute left-0 top-full z-40 w-64 max-w-[calc(100vw-2rem)] pt-1">
+            <div class="rounded-xl border border-slate-200 bg-white p-1.5 text-sm font-medium shadow-lg">
+                <button type="button" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-slate-700 hover:bg-slate-100 focus-visible:bg-slate-100"
+                        (click)="actionsOpen = false; fileInput.click()">
+                    <i class="bi bi-upload text-base" aria-hidden="true"></i>
+                    <span i18n>Upload image</span>
+                </button>
+                <button type="button" class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-indigo-700 hover:bg-indigo-50 focus-visible:bg-indigo-50"
+                        (click)="generateLogo(progress)">
+                    <i class="bi bi-stars text-base" aria-hidden="true"></i>
+                    <span i18n="@@GenerateAppLogo">Generate image</span>
+                </button>
+            </div>
+        </div>
+    }
 </div>
+<dialog #progress class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-7 text-center shadow-2xl backdrop:bg-slate-900/50 backdrop:backdrop-blur-sm"
+        aria-labelledby="logo-generation-message">
+    @if (generationError) {
+        <p id="logo-generation-message" role="alert" class="text-slate-800">{{ generationError }}</p>
+        <button type="button" class="mt-5 rounded-lg bg-indigo-600 px-5 py-2 text-sm text-white hover:bg-indigo-700"
+                (click)="progress.close()" i18n>Close</button>
+    } @else {
+        <button type="button" class="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
+                (click)="progress.close()" aria-label="Close modal" i18n-aria-label>
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+        <div role="status">
+            <div aria-hidden="true" class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-indigo-100 border-t-indigo-600"></div>
+            <p id="logo-generation-message" class="font-medium text-slate-800" i18n="@@GeneratingAppLogo">Generating your app icon…</p>
+        </div>
+    }
+</dialog>

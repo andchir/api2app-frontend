@@ -1,5 +1,9 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, forwardRef, Input, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, forwardRef, inject, Input, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+
+import { ApplicationService } from '../../../services/application.service';
+import { ApplicationItem } from '../../models/application-item.interface';
 
 const RASTER_EXTENSIONS = '.png,.jpg,.jpeg,.webp';
 
@@ -17,12 +21,17 @@ const RASTER_EXTENSIONS = '.png,.jpg,.jpeg,.webp';
 export class ImageUploadCircleComponent implements ControlValueAccessor, OnDestroy {
 
     @Input() imageUrl: string;
-    @Input() allowSvg = false;
+    @Input() application?: Pick<ApplicationItem, 'name' | 'initialPrompt'>;
+    private readonly applicationService = inject(ApplicationService, {optional: true});
+    private readonly destroyRef = inject(DestroyRef);
+    actionsOpen = false;
+    generating = false;
+    generationError = '';
     previewUrl = '';
     cropPreview = false;
 
     get acceptedTypes(): string {
-        return this.allowSvg ? RASTER_EXTENSIONS + ',.svg' : RASTER_EXTENSIONS;
+        return this.application ? RASTER_EXTENSIONS + ',.svg' : RASTER_EXTENSIONS;
     }
 
     constructor(
@@ -58,11 +67,61 @@ export class ImageUploadCircleComponent implements ControlValueAccessor, OnDestr
         this.onTouched = fn;
     }
 
-    selectFile(file?: File): void {
-        const name = file?.name.toLowerCase();
-        if (!name || !this.acceptedTypes.split(',').some(ext => name.endsWith(ext))) {
+    openPicker(input: HTMLInputElement, dialog: HTMLDialogElement): void {
+        if (this.generating) {
+            dialog.showModal();
+        } else if (this.application) {
+            this.actionsOpen = true;
+        } else {
+            input.click();
+        }
+    }
+
+    generateLogo(dialog: HTMLDialogElement): void {
+        this.actionsOpen = false;
+        if (!this.application || !this.applicationService || this.generating) {
             return;
         }
+        const name = this.application.name?.trim();
+        this.generationError = name ? '' : $localize`Enter Application Name`;
+        dialog.showModal();
+        if (!name) {
+            return;
+        }
+        this.generating = true;
+        this.applicationService.generateAppLogo(name, this.application.initialPrompt?.trim() || undefined)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: ({result}) => {
+                    this.generating = false;
+                    this.selectFile(new File([result], 'logo.svg', {type: 'image/svg+xml'}));
+                    dialog.close();
+                },
+                error: error => {
+                    this.generating = false;
+                    this.generationError = error?.detail === 'Daily usage limit exceeded.'
+                        ? $localize`:@@LogoDailyLimit:You've reached the daily limit for app icons. Try again tomorrow.`
+                        : $localize`:@@LogoGenerationError:Could not generate the app icon. Please try again.`;
+                    if (!dialog.open) {
+                        dialog.showModal();
+                    }
+                    this.cdr.markForCheck();
+                }
+            });
+    }
+
+    closeOnFocusOut(event: FocusEvent): void {
+        if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node)) {
+            this.actionsOpen = false;
+        }
+    }
+
+    selectFile(file?: File): void {
+        const name = file?.name.toLowerCase();
+        if (this.generating || !name || !this.acceptedTypes.split(',').some(ext => name.endsWith(ext))) {
+            return;
+        }
+        this.actionsOpen = false;
         this.writeValue(file);
         this.onChange(file);
     }

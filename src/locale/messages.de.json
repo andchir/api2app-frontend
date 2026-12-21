@@ -1,6 +1,10 @@
 {
     "locale": "de",
     "translations": {
+        "GenerateAppLogo": "Bild generieren",
+        "GeneratingAppLogo": "App-Symbol wird generiert…",
+        "LogoDailyLimit": "Das Tageslimit für App-Symbole ist erreicht. Versuchen Sie es morgen erneut.",
+        "LogoGenerationError": "Das App-Symbol konnte nicht generiert werden. Bitte versuchen Sie es erneut.",
         "VibeAppStyle": "App-Stil",
         "AssistantInitialPrompt": "Ursprünglicher Prompt",
         "VibeStyleMinimal": "Minimalismus",

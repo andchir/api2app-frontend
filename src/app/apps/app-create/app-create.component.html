@@ -21,7 +21,7 @@
                 <div class="flex gap-3">
                     <div>
                         <app-upload-image-circle
-                            [allowSvg]="true"
+                            [application]="data"
                             [imageUrl]="data?.image"
                             [(ngModel)]="files['image']"
                             [ngModelOptions]="{standalone: true}"></app-upload-image-circle>

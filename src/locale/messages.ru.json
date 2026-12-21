@@ -1,6 +1,10 @@
 {
     "locale": "ru",
     "translations": {
+        "GenerateAppLogo": "Сгенерировать изображение",
+        "GeneratingAppLogo": "Идёт генерация иконки приложения…",
+        "LogoDailyLimit": "Дневной лимит генерации иконок исчерпан. Попробуйте завтра.",
+        "LogoGenerationError": "Не удалось сгенерировать иконку приложения. Попробуйте ещё раз.",
         "VibeAppStyle": "Стиль приложения",
         "AssistantInitialPrompt": "Первый промпт",
         "VibeStyleMinimal": "Минимализм",

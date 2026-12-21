@@ -114,6 +114,13 @@ export class ApplicationService extends DataService<ApplicationItem> {
         }).pipe(catchError(this.handleError));
     }
 
+    generateAppLogo(name: string, initialPrompt?: string): Observable<{result: string}> {
+        const baseUrl = `${BASE_URL}${this.locale}/api/v1/ai_assistant`;
+        return requestGeneration<{result: string}>(
+            this.httpClient, baseUrl, 'app-logo', initialPrompt ? {name, initialPrompt} : {name}, this.httpOptions
+        ).pipe(catchError(this.handleError));
+    }
+
     editVibeApp(
         itemId: number, prompt: string, apiUuidList: string[],
         onPending?: (job: PendingJob) => void, style?: string
