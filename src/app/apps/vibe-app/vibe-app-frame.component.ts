@@ -18,8 +18,13 @@ import { ElementIframeComponent } from '../components/elements/element-iframe/el
                             (refreshContent)="reload()"></app-element-iframe>
         <div *ngIf="!documentUrl" class="pointer-events-none absolute inset-x-0 top-0 grid place-items-center px-6 text-center text-sm text-slate-500"
              [style.height]="placeholderHeight">
-            <p *ngIf="loading" role="status" i18n="@@VibeLoadingPreview">Loading preview…</p>
-            <p *ngIf="!loading && !failed" i18n="@@VibeEmptyPreview">Ask the AI assistant to build your application.</p>
+            @if (loading) {
+                <p role="status" i18n="@@VibeLoadingPreview">Loading preview…</p>
+            } @else if (editor && !itemId) {
+                <p class="max-w-md" i18n="@@VibeUnsavedPreview">Choose a name for your application and click “Save”. The AI assistant will open automatically.</p>
+            } @else if (!failed) {
+                <p i18n="@@VibeEmptyPreview">Ask the AI assistant to build your application.</p>
+            }
         </div>
         <p *ngIf="failed" role="alert" class="absolute inset-x-4 bottom-4 rounded-lg bg-red-50 px-4 py-3 text-center text-sm text-red-800"
            i18n="@@VibePreviewError">Could not load the application.</p>

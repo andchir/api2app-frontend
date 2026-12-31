@@ -29,6 +29,7 @@
         "VibeAppDescription": "Beschreibe deine Idee und verbessere die Anwendung mit dem KI-Assistenten.",
         "VibeApiPromptHint": "Wähle die benötigten APIs aus und beschreibe, was erstellt oder geändert werden soll. Besucher können nur veröffentlichte APIs aufrufen.",
         "VibeLoadingPreview": "Vorschau wird geladen…",
+        "VibeUnsavedPreview": "Gib deiner Anwendung einen Namen und klicke auf „Speichern“. Der KI-Assistent öffnet sich automatisch.",
         "VibeEmptyPreview": "Bitte den KI-Assistenten, deine Anwendung zu erstellen.",
         "VibePreviewError": "Die Anwendung konnte nicht geladen werden.",
         "VibeNewApp": "Neue Anwendung",

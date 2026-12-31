@@ -29,6 +29,7 @@
         "VibeAppDescription": "Décrivez votre idée et affinez l’application avec l’assistant IA.",
         "VibeApiPromptHint": "Sélectionnez les API dont l’application a besoin et décrivez ce qu’il faut créer ou modifier. Les visiteurs peuvent appeler uniquement les API publiées.",
         "VibeLoadingPreview": "Chargement de l’aperçu…",
+        "VibeUnsavedPreview": "Choisissez un nom pour votre application et cliquez sur « Sauvegarder ». L’assistant IA s’ouvrira automatiquement.",
         "VibeEmptyPreview": "Demandez à l’assistant IA de créer votre application.",
         "VibePreviewError": "Impossible de charger l’application.",
         "VibeNewApp": "Nouvelle application",
